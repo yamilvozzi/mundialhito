@@ -1025,7 +1025,7 @@ body {
 .fase-divider {
   width: 1px;
   align-self: stretch;
-  background: var(--border-soft);
+  background: var(--text-nav);
   flex-shrink: 0;
   margin: 0 3px;
 }
@@ -1235,10 +1235,10 @@ body {
   font-weight: 800;
   color: var(--cyan);
   line-height: 1;
-  opacity: 0.85;
   font-family: 'Nunito', sans-serif;
-  flex-shrink: 0;
+  white-space: nowrap;
 }
+.plan-total { font-size: 0.42em; font-weight: 700; }
 .plan-num-label {
   font-size: 0.55rem;
   font-weight: 600;
@@ -1260,23 +1260,29 @@ body {
   margin-bottom: 7px;
   text-align: center;
 }
-.plan-dots { display: grid; grid-template-columns: repeat(5, 14px); gap: 5px; justify-content: center; }
+.plan-dots { display: grid; grid-template-columns: repeat(5, 18px); gap: 5px; justify-content: center; }
 .plan-dot {
-  width: 14px; height: 14px;
+  width: 18px; height: 18px;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  border: 1.5px solid var(--border);
-  transition: all 0.3s;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  color: color-mix(in srgb, var(--text-dim) 75%, var(--surface));
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 1;
 }
 .plan-dot.used {
   background: var(--cyan-dim);
   border-color: var(--cyan);
-  opacity: 0.65;
+  color: var(--text-sec);
 }
 
 .plan-dot.current {
-  background: rgba(255,224,51,0.15);
-  border-color: var(--yellow);
-  opacity: 0.65;
+  border-style: dashed;
+  border-color: var(--cyan);
+  color: var(--cyan);
 }
 
 .btn-plan-reset {
@@ -1534,8 +1540,8 @@ body {
   .plan-num { font-size: 2.4rem; }
   .plan-num-label { font-size: 0.58rem; }
   .plan-dots-label { font-size: 0.62rem; margin-bottom: 9px; }
-  .plan-dot { width: 16px; height: 16px; }
-  .plan-dots { grid-template-columns: repeat(5, 16px); gap: 6px; }
+  .plan-dot { width: 20px; height: 20px; font-size: 0.625rem; }
+  .plan-dots { grid-template-columns: repeat(5, 20px); gap: 6px; }
   .btn-plan-reset { font-size: 0.62rem; padding: 7px 11px; }
   .actividad-panels { max-width: 440px; display: grid; gap: 18px; }
   .historial { max-height: none; }
@@ -2269,7 +2275,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
       <div class="section-label" data-i18n="plan.title">Plan de 10 partidos</div>
       <div class="plan-card">
         <div class="plan-count">
-          <div class="plan-num" id="numPartidoMob">0</div>
+          <div class="plan-num"><span id="numPartidoMob">0</span><span class="plan-total">/10</span></div>
           <div class="plan-num-label" data-i18n="plan.matchNumber">Completados</div>
         </div>
         <div class="plan-right">
@@ -2347,7 +2353,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
           <div class="section-label" data-i18n="plan.title">Plan de 10 partidos</div>
           <div class="plan-card">
             <div class="plan-count">
-              <div class="plan-num" id="numPartidoDt">0</div>
+              <div class="plan-num"><span id="numPartidoDt">0</span><span class="plan-total">/10</span></div>
               <div class="plan-num-label" data-i18n="plan.matchNumber">Completados</div>
             </div>
             <div class="plan-right">
@@ -3946,6 +3952,7 @@ function renderizar() {
     for (let i = 1; i <= 10; i++) {
       const d = document.createElement('div');
       d.className = 'plan-dot' + (i < state.contadorRenov ? ' used' : i === state.contadorRenov ? ' current' : '');
+      d.textContent = i;
       d.title = i === state.contadorRenov ? I18N.t('plan.nextMatch', {number: i}) : i + '/10';
       if (i === state.contadorRenov) d.setAttribute('aria-current', 'step');
       el.appendChild(d);
