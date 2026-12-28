@@ -954,18 +954,22 @@ body {
 
 /* ── STATS ROW ── */
 .stats-row {
+  --stats-gap: 8px;
+  --stats-padding: 15px 13px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--stats-gap);
   margin-bottom: 14px;
 }
 
 .stat-card {
-  background: var(--surface);
-  border: 1px solid var(--border-soft);
-  border-radius: 10px;
-  padding: 14px 6px 12px;
+  position: relative;
+  padding-block: var(--stats-padding);
   text-align: center;
+}
+.stat-card + .stat-card::before {
+  inset-block: var(--stats-padding);
+  inset-inline-start: calc(var(--stats-gap) / -2);
 }
 
 .stat-num {
@@ -986,6 +990,8 @@ body {
   text-transform: uppercase;
   color: var(--text);
   margin-top: 5px;
+  padding-inline: 2px;
+  overflow-wrap: anywhere;
 }
 
 /* ── FASE CARD ── */
@@ -1020,12 +1026,21 @@ body {
 
 .fg-dots { display: flex; gap: 7px; flex-shrink: 0; }
 
-/* Línea divisoria vertical entre instancia y progreso (P1/P2/P3) */
+/* Separadores verticales de fase y estadísticas */
 .fase-left { min-width: 0; }
-.fase-divider {
+.fase-divider,
+.stat-card + .stat-card::before,
+.racha-stat + .racha-stat::before {
   width: 1px;
-  align-self: stretch;
   background: var(--text-nav);
+}
+.stat-card + .stat-card::before,
+.racha-stat + .racha-stat::before {
+  content: '';
+  position: absolute;
+}
+.fase-divider {
+  align-self: stretch;
   flex-shrink: 0;
   margin: 0 3px;
 }
@@ -1118,7 +1133,6 @@ body {
 .home-section { margin: 0 -8px 14px; padding: 18px 7px 16px; }
 .home-section > .section-label { color: var(--text); padding-inline: 8px; }
 .home-section > :last-child { margin-bottom: 0; }
-.home-section .stat-card,
 .home-section .fase-card,
 .home-section .br-step:not(.active):not(.done) { background: var(--surface2); }
 
@@ -1523,8 +1537,7 @@ body {
 
 /* ── DESKTOP SPECIFIC TWEAKS ── */
 @media (min-width: 900px) {
-  .stats-row { gap: 12px; margin-bottom: 20px; }
-  .stat-card { padding: 18px 8px 16px; }
+  .stats-row { --stats-gap: 12px; --stats-padding: 19px 17px; margin-bottom: 20px; }
   .stat-num { font-size: 2.2rem; }
   .stat-label { font-size: 0.64rem; letter-spacing: 0.14em; }
   .fase-card { padding: 20px 22px; margin-bottom: 14px; }
@@ -1750,10 +1763,14 @@ body {
 .racha-compacta .racha-row { margin-top: auto; }
 
 .racha-stat {
+  position: relative;
   text-align: center;
   padding-inline: 4px;
 }
-.racha-stat + .racha-stat { border-inline-start: 1px solid var(--border); }
+.racha-stat + .racha-stat::before {
+  inset-block: 0;
+  inset-inline-start: 0;
+}
 .racha-num {
   font-size: 2rem;
   font-weight: 700;
