@@ -1711,12 +1711,22 @@ body {
 }
 
 /* Bloque de racha */
+.rachas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.rachas-grid > :not(.racha-compacta) { grid-column: 1 / -1; }
+
 .racha-block {
   background: var(--surface);
   border: 1px solid var(--border-soft);
   border-radius: 11px;
   padding: 16px 18px;
-  margin-bottom: 10px;
+}
+.racha-compacta {
+  display: flex;
+  flex-direction: column;
 }
 .racha-block-title {
   font-size: 0.58rem;
@@ -1728,29 +1738,29 @@ body {
   display: flex;
   align-items: center;
   gap: 7px;
+  overflow-wrap: anywhere;
 }
 .racha-block-title svg { flex-shrink: 0; opacity: 0.9; }
 
 .racha-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.racha-resultados .racha-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.racha-row-tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.racha-compacta .racha-row { margin-top: auto; }
 
 .racha-stat {
   text-align: center;
-  background: var(--surface2);
-  border-radius: 8px;
-  padding: 12px 8px 10px;
-  border: 1px solid var(--border-soft);
+  padding-inline: 4px;
 }
+.racha-stat + .racha-stat { border-inline-start: 1px solid var(--border); }
 .racha-num {
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   font-family: 'Nunito', sans-serif;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 .racha-num.pos { color: var(--green); }
 .racha-num.neg { color: var(--red); }
@@ -1765,8 +1775,9 @@ body {
   color: var(--text-sec);
   margin-top: 5px;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
-.racha-resultados .racha-label { color: var(--text); overflow-wrap: anywhere; }
+.racha-resultados .racha-label { color: var(--text); }
 
 /* Badge de récord igualado/superado */
 .racha-badge {
@@ -1791,8 +1802,15 @@ body {
   line-height: 1.6;
 }
 
+@media (max-width: 480px) {
+  .racha-compacta { padding-inline: clamp(8px, 2.5vw, 12px); }
+  .racha-stat { padding-inline: 2px; }
+  .racha-compacta .racha-num { font-size: clamp(1.2rem, 6.4vw, 2rem); }
+}
+
 @media (min-width: 900px) {
-  .racha-block { padding: 18px 22px; margin-bottom: 12px; }
+  .rachas-grid { gap: 12px; }
+  .racha-block { padding: 18px 22px; }
   .racha-num { font-size: 2.4rem; }
   .racha-resultados .racha-num { font-size: 2.4rem; }
   .racha-label { font-size: 0.54rem; }
@@ -2775,7 +2793,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
         </div>
       </div>
     </div>
-    <div id="rachasContenidoMob"></div>
+    <div id="rachasContenidoMob" class="rachas-grid"></div>
   </div>
 
   <!-- Desktop -->
@@ -2832,7 +2850,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
           <div class="rachas-screen-sub" data-i18n="rachas.subtitle">Récords personales</div>
         </div>
       </div>
-      <div id="rachasContenidoDt"></div>
+      <div id="rachasContenidoDt" class="rachas-grid"></div>
     </div>
   </div>
 </div>
@@ -4148,7 +4166,7 @@ function buildPorcentajesHTML() {
       '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="var(--cyan)" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2 10 10 2"/><circle cx="3" cy="3" r="1.3"/><circle cx="9" cy="9" r="1.3"/></svg>' +
       I18N.t('rachas.resultPercentages') +
     '</div>' +
-    '<div class="racha-row">' + celdas + '</div>' +
+    '<div class="racha-row racha-row-tres">' + celdas + '</div>' +
   '</div>';
 }
 
@@ -4169,7 +4187,7 @@ function buildRachasHTML() {
         '</svg>' +
         ' ' + I18N.t('rachas.finals') +
       '</div>' +
-      '<div class="racha-row" style="grid-template-columns:repeat(3,1fr);">' +
+      '<div class="racha-row racha-row-tres">' +
         '<div class="racha-stat">' +
           '<div class="racha-num" style="color:var(--text-sec);">' + fj + '</div>' +
           '<div class="racha-label">' + I18N.t('rachas.played') + '</div>' +
@@ -4186,12 +4204,12 @@ function buildRachasHTML() {
     '</div>' +
 
     // Victorias consecutivas
-    '<div class="racha-block">' +
+    '<div class="racha-block racha-compacta">' +
       '<div class="racha-block-title"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 13C4.239 13 2 10.985 2 8.5c0-1.8 1-3.2 2-4 0 1.5 1 2.5 1 2.5C5 5 6 3 7 1c0 2 1.5 3 2.5 4.5.5.75.5 1.5.5 1.5C10.5 6.5 11 5.5 11 5c1 1.2 1.5 2.2 1.5 3.5C12.5 10.985 10.261 13 7 13z" stroke="var(--green)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg> ' + I18N.t('rachas.winStreak') + '</div>' +
       '<div class="racha-row">' +
         '<div class="racha-stat">' +
           '<div class="racha-num pos">' + rwm + '</div>' +
-          '<div class="racha-label">' + I18N.t('rachas.historicRecord') + '</div>' +
+          '<div class="racha-label">' + I18N.t('rachas.record') + '</div>' +
         '</div>' +
         '<div class="racha-stat">' +
           '<div class="racha-num">' + rwa + '</div>' +
@@ -4201,12 +4219,12 @@ function buildRachasHTML() {
     '</div>' +
 
     // Derrotas consecutivas
-    '<div class="racha-block">' +
+    '<div class="racha-block racha-compacta">' +
       '<div class="racha-block-title"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 13C4.239 13 2 10.985 2 8.5c0-1.8 1-3.2 2-4 0 1.5 1 2.5 1 2.5C5 5 6 3 7 1c0 2 1.5 3 2.5 4.5.5.75.5 1.5.5 1.5C10.5 6.5 11 5.5 11 5c1 1.2 1.5 2.2 1.5 3.5C12.5 10.985 10.261 13 7 13z" stroke="var(--red)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg> ' + I18N.t('rachas.lossStreak') + '</div>' +
       '<div class="racha-row">' +
         '<div class="racha-stat">' +
           '<div class="racha-num neg">' + rlm + '</div>' +
-          '<div class="racha-label">' + I18N.t('rachas.historicRecord') + '</div>' +
+          '<div class="racha-label">' + I18N.t('rachas.record') + '</div>' +
         '</div>' +
         '<div class="racha-stat">' +
           '<div class="racha-num">' + rla + '</div>' +
@@ -4216,12 +4234,12 @@ function buildRachasHTML() {
     '</div>' +
 
     // Copa más rápida
-    '<div class="racha-block">' +
+    '<div class="racha-block racha-compacta">' +
       '<div class="racha-block-title"><svg width="12" height="12" viewBox="185 200 405 405" xmlns="http://www.w3.org/2000/svg"><path fill="var(--yellow)" d="M407.500153,208.342773 C368.835785,208.345398 330.171387,208.323181 291.507050,208.361588 C273.367035,208.379593 263.231354,218.499054 263.217865,236.535858 C263.192291,270.700562 263.187683,304.865234 263.215118,339.029938 C263.220734,346.026337 263.080292,353.045471 263.569458,360.014648 C264.950562,379.691772 274.184021,396.350616 284.911560,412.154358 C312.696289,453.086487 348.094238,486.823059 386.068878,518.074768 C388.735809,520.269592 390.424042,519.237000 392.495087,517.419006 C405.139862,506.319733 418.172974,495.638397 430.441650,484.140198 C454.692963,461.411896 477.086761,437.004547 495.338928,409.044891 C507.112518,391.009430 515.346558,371.999939 515.111755,349.795868 C514.711731,311.968811 515.004028,274.134705 514.957031,236.303604 C514.934875,218.528168 504.837982,208.409042 486.995605,208.360428 C460.830658,208.289124 434.665344,208.341003 407.500153,208.342773z"/><path fill="var(--yellow)" d="M408.493164,556.166687 C408.078613,554.308899 407.343567,552.457581 407.306427,550.592224 C407.165222,543.500305 407.249512,536.403870 407.249512,527.859436 C401.957245,532.056152 397.530029,535.187378 393.568970,538.825989 C390.292725,541.835449 387.806274,541.566528 384.625641,538.746582 C380.611084,535.187256 376.210846,532.062988 370.839600,527.861328 C370.839600,535.873169 370.793640,542.314392 370.851471,548.754700 C370.920776,556.476135 370.959137,556.471680 363.480927,556.489563 C358.653595,556.501038 353.820892,556.385742 348.999908,556.570984 C330.562225,557.278992 316.340851,569.808228 313.694519,587.317078 C313.099884,591.251282 313.650452,593.042969 318.289551,593.028992 C365.565125,592.886780 412.841339,592.892456 460.117004,593.011841 C464.472290,593.022827 465.080383,591.321655 464.510681,587.588074 C461.815826,569.926758 447.532166,557.122192 429.448761,556.534790 C422.797729,556.318726 416.135284,556.455261 408.493164,556.166687z"/></svg> ' + I18N.t('rachas.fastestCup') + '</div>' +
       '<div class="racha-row">' +
         '<div class="racha-stat">' +
           '<div class="racha-num" style="color:var(--yellow);">' + (cmej > 0 ? cmej : '—') + '</div>' +
-          '<div class="racha-label">' + I18N.t('rachas.historicRecord') + '</div>' +
+          '<div class="racha-label">' + I18N.t('rachas.record') + '</div>' +
         '</div>' +
         '<div class="racha-stat">' +
           '<div class="racha-num" style="color:var(--text);">' + cca + '</div>' +
@@ -4231,12 +4249,12 @@ function buildRachasHTML() {
     '</div>' +
 
     // Copa más larga
-    '<div class="racha-block">' +
+    '<div class="racha-block racha-compacta">' +
       '<div class="racha-block-title"><svg width="12" height="12" viewBox="185 200 405 405" xmlns="http://www.w3.org/2000/svg"><path fill="var(--red)" d="M407.500153,208.342773 C368.835785,208.345398 330.171387,208.323181 291.507050,208.361588 C273.367035,208.379593 263.231354,218.499054 263.217865,236.535858 C263.192291,270.700562 263.187683,304.865234 263.215118,339.029938 C263.220734,346.026337 263.080292,353.045471 263.569458,360.014648 C264.950562,379.691772 274.184021,396.350616 284.911560,412.154358 C312.696289,453.086487 348.094238,486.823059 386.068878,518.074768 C388.735809,520.269592 390.424042,519.237000 392.495087,517.419006 C405.139862,506.319733 418.172974,495.638397 430.441650,484.140198 C454.692963,461.411896 477.086761,437.004547 495.338928,409.044891 C507.112518,391.009430 515.346558,371.999939 515.111755,349.795868 C514.711731,311.968811 515.004028,274.134705 514.957031,236.303604 C514.934875,218.528168 504.837982,208.409042 486.995605,208.360428 C460.830658,208.289124 434.665344,208.341003 407.500153,208.342773z"/><path fill="var(--red)" d="M408.493164,556.166687 C408.078613,554.308899 407.343567,552.457581 407.306427,550.592224 C407.165222,543.500305 407.249512,536.403870 407.249512,527.859436 C401.957245,532.056152 397.530029,535.187378 393.568970,538.825989 C390.292725,541.835449 387.806274,541.566528 384.625641,538.746582 C380.611084,535.187256 376.210846,532.062988 370.839600,527.861328 C370.839600,535.873169 370.793640,542.314392 370.851471,548.754700 C370.920776,556.476135 370.959137,556.471680 363.480927,556.489563 C358.653595,556.501038 353.820892,556.385742 348.999908,556.570984 C330.562225,557.278992 316.340851,569.808228 313.694519,587.317078 C313.099884,591.251282 313.650452,593.042969 318.289551,593.028992 C365.565125,592.886780 412.841339,592.892456 460.117004,593.011841 C464.472290,593.022827 465.080383,591.321655 464.510681,587.588074 C461.815826,569.926758 447.532166,557.122192 429.448761,556.534790 C422.797729,556.318726 416.135284,556.455261 408.493164,556.166687z"/></svg> ' + I18N.t('rachas.longestCup') + '</div>' +
       '<div class="racha-row">' +
         '<div class="racha-stat">' +
           '<div class="racha-num neg">' + (cpeo > 0 ? cpeo : '—') + '</div>' +
-          '<div class="racha-label">' + I18N.t('rachas.historicRecord') + '</div>' +
+          '<div class="racha-label">' + I18N.t('rachas.record') + '</div>' +
         '</div>' +
         '<div class="racha-stat">' +
           '<div class="racha-num" style="color:var(--text);">' + cca + '</div>' +
@@ -4247,7 +4265,7 @@ function buildRachasHTML() {
 
   // Footer acciones de rachas — solo Reiniciar (Archivar va por el sidebar)
   const footer =
-    '<div style="display:flex;gap:7px;margin-top:6px;padding-top:14px;border-top:1px solid var(--border-soft);">' +
+    '<div style="display:flex;gap:7px;padding-top:14px;border-top:1px solid var(--border-soft);">' +
       '<button class="btn-footer danger" style="flex:1;" onclick="reiniciarRachas()">' +
         '<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M9.5 5.5A4 4 0 1 1 7.7 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><polyline points="7.4,1 7.7,2 6.6,2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
         I18N.t('rachas.resetButton') +

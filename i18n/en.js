@@ -182,7 +182,7 @@ I18N.registrarIdioma('en', {
     resultPercentages: 'Result percentages',
     winStreak: 'Consecutive victories',
     lossStreak: 'Consecutive losses',
-    historicRecord: 'All-time record',
+    record: 'Record',
     current: 'Current',
     fastestCup: "Fastest cup",
     longestCup: "Slowest cup",

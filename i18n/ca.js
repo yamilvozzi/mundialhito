@@ -182,7 +182,7 @@ I18N.registrarIdioma('ca', {
     resultPercentages: 'Percentatges de resultats',
     winStreak: 'Victòries consecutives',
     lossStreak: 'Derrotes consecutives',
-    historicRecord: 'Rècord històric',
+    record: 'Rècord',
     current: 'Actual',
     fastestCup: 'Copa més ràpida',
     longestCup: 'Copa més llarga',

@@ -182,7 +182,7 @@ I18N.registrarIdioma('zh', {
     resultPercentages: '赛果占比',
     winStreak: '连胜',
     lossStreak: "连败",
-    historicRecord: '历史记录',
+    record: '纪录',
     current: '当前的',
     fastestCup: "最快夺冠",
     longestCup: "最慢夺冠",

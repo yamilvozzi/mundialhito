@@ -182,7 +182,7 @@ I18N.registrarIdioma('de', {
     resultPercentages: 'Ergebnisanteile',
     winStreak: 'Siege in Folge',
     lossStreak: "Niederlagen in Folge",
-    historicRecord: 'Historischer Rekord',
+    record: 'Rekord',
     current: 'Aktuell',
     fastestCup: "Schnellster Pokalsieg",
     longestCup: "Langsamster Pokalsieg",

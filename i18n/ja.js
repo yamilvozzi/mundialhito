@@ -182,7 +182,7 @@ I18N.registrarIdioma('ja', {
     resultPercentages: '試合結果の割合',
     winStreak: '連勝',
     lossStreak: '連敗',
-    historicRecord: '歴史的記録',
+    record: '記録',
     current: '現在',
     fastestCup: "最短優勝",
     longestCup: "最長優勝",

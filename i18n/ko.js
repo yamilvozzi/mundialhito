@@ -182,7 +182,7 @@ I18N.registrarIdioma('ko', {
     resultPercentages: '경기 결과 비율',
     winStreak: '연속 승리',
     lossStreak: "연속 패배",
-    historicRecord: '역사적 기록',
+    record: '기록',
     current: '현재의',
     fastestCup: "최단 우승",
     longestCup: "최장 우승",
