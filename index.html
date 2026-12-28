@@ -1075,7 +1075,7 @@ body {
   position: relative;
   overflow: hidden;
 }
-.br-step.locked { opacity: 0.22; }
+.br-step.locked { opacity: 0.50; }
 .br-step.active { border-color: var(--yellow); background: var(--yellow-dim); }
 .br-step.done   { border-color: var(--green);  background: var(--green-dim); }
 
@@ -1396,10 +1396,20 @@ body {
 .btn-footer:hover { border-color: var(--text); color: var(--text); }
 .btn-footer.danger:hover { border-color: var(--red); color: var(--red); }
 .btn-footer.btn-historial-mas {
+  position: relative;
   margin: 2px auto 0;
   min-height: 24px;
   padding: 4px 14px;
   overflow-anchor: none;
+}
+.btn-historial-mas::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline: -8px;
+  height: 1px;
+  background: var(--text-nav);
+  pointer-events: none;
 }
 .btn-historial-mas[hidden] { display: none; }
 
