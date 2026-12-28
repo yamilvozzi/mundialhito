@@ -138,6 +138,7 @@ I18N.registrarIdioma('de', {
     eliminated: "Ausgeschieden: {{phase}}. Zurück zum Start.",
     champion: 'CHAMPION! Pokal #{{n}} erobert.',
     noUndo: 'Es ist kein Spiel zum Rückgängigmachen verfügbar.',
+    invalidStats: "Die gespeicherte Statistik ist unvollständig. Das Spiel wurde nicht erfasst.",
     undoSuccess: 'Letztes Spiel rückgängig gemacht.',
     groupDrawPenalty: "≈ Unentschieden (Elfmeterschießen) · P{{match}}/3",
     groupMatchWin: '✓ Sieg · P{{match}}/3',

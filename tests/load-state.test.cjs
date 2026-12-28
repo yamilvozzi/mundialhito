@@ -67,7 +67,9 @@ function app() {
   });
   const names = ['capturarSesion', 'sesionVigente', 'limpiarSesion', 'defaultState', 'estadoListo', 'invalidarCargaEstado',
     'actualizarEstadoGuardado', 'hayCambiosSinGuardar', 'prepararGuardado', 'vaciarGuardado',
-    'interpretarPartidoHistorico', 'reconstruirRachasDesdeHistorial', 'guardarConDebounce', 'guardar', 'cargarEstado', 'cargarYMostrarApp',
+    'esContadorValido', 'contadorSeguro', 'contadoresGeneralesValidos', 'rachasRealesVacias', 'acumularRachaReal',
+    'interpretarPartidoHistorico', 'reconstruirRachasReales', 'reconstruirMetricasCompetitivas', 'buscarCortesLegados',
+    'metricasIguales', 'finalesSuficientes', 'rachasDentroDelPeriodo', 'reconstruirRachasDesdeHistorial', 'guardarConDebounce', 'guardar', 'cargarEstado', 'cargarYMostrarApp',
     'cambiarPantallaSesion', 'mostrarLoading', 'mostrarLogin', 'mostrarApp', 'inicializar', 'logout'];
   vm.runInContext(`${html.split('\n').find(line => line.startsWith('const FASES ='))}
     ${names.map(source).join('\n')}
@@ -94,6 +96,7 @@ function existing(c) {
   result.historial = [{ res: 'win', texto: 'Histórico sin transformar' }];
   result.datoDesconocido = { preservar: true };
   delete result.snapshot; // Como el estado persistido real del cliente.
+  delete result.rachasReales;
   return result;
 }
 

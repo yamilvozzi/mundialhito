@@ -47,6 +47,7 @@ function app() {
   const names=['capturarSesion', 'sesionVigente', 'limpiarSesion', 'capturarSesion','sesionVigente','limpiarSesion','defaultState','estadoListo','invalidarCargaEstado','actualizarEstadoGuardado',
     'hayCambiosSinGuardar','prepararGuardado','vaciarGuardado','guardar','guardarConDebounce',
     'logout','crearSnapshotPartido','deshacerUltimoPartido','renovarPlan','procesarResultado',
+    'esContadorValido','contadorSeguro','contadoresGeneralesValidos','acumularRachaReal',
     'continuarTrasCampeonato','reiniciarRachas'];
   vm.runInContext(`${names.map(source).join('\n')}
     var _confirmResolve=null, archTipoActual="temporada", eleccionUsuario=null, pendingResult=null, monedaUsada=false, panelAbierto=false, pantallaActiva="app";

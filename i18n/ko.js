@@ -138,6 +138,7 @@ I18N.registrarIdioma('ko', {
     eliminated: "{{phase}}에서 탈락. 처음으로 돌아갑니다.",
     champion: '챔피언! 컵 #{{n}}을(를) 정복했습니다.',
     noUndo: '취소할 수 있는 경기가 없습니다.',
+    invalidStats: "저장된 통계가 불완전하여 경기를 기록하지 못했습니다.",
     undoSuccess: '마지막 게임이 취소되었습니다.',
     groupDrawPenalty: "≈ 무승부 (승부차기) · P{{match}}/3",
     groupMatchWin: '✓ 승리 · P{{match}}/3',

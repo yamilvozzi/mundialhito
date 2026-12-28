@@ -122,12 +122,22 @@ necesidad concreta. Las claves JSON, formatos anteriores, `rachaResetIndex`, el
 contador antiguo y la cadena histórica española `Gran Final` tienen cobertura en
 la suite. `FINAL` sigue siendo el identificador interno; su etiqueta visual se traduce.
 
+La continuidad de las rachas reales se guarda en el campo opcional `rachasReales`
+dentro del mismo JSON. La reconstrucción al cargar se aplica en memoria y se
+persiste con un guardado normal. El esquema existente admite el campo sin una
+migración de datos ni SQL.
+
 Archivar no cierra ni reinicia un período. Reiniciar rachas inicia un período de
 medición nuevo incluso con un torneo en curso, por decisión funcional aceptada.
 El snapshot de Deshacer es deportivo y de sesión, no se persiste. El guardado de
 partidos es inmediato, los errores son visibles y logout espera escrituras pendientes.
-No se implementaron control de concurrencia entre dispositivos/pestañas ni
-recuperación durable ante cierre forzado, conforme al alcance personal acordado.
+La cola serializa las escrituras dentro de cada sesión. Cuando dos sesiones
+guardan la misma cuenta, prevalece el último JSON enviado. Para publicar la
+regla nueva, conviene cerrar las pestañas de la versión anterior y recargar
+antes de volver a registrar. El guardado condicional por versión de fila queda
+como mejora futura. Debe tratar también la creación concurrente de la primera
+fila, los conflictos y la conservación de cambios pendientes. El cierre forzado
+sigue sin recuperación durable.
 
 Si cambia la estructura o los permisos, volver a consultar catálogos y comparar con
 esta referencia. Verificar carga/recarga en una cuenta existente sin alterar sus

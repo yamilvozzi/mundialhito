@@ -138,6 +138,7 @@ I18N.registrarIdioma('ca', {
     eliminated: 'Eliminat a {{phase}}. Torneu a l\'inici.',
     champion: 'CAMPIÓ! Copa #{{n}} conquerida.',
     noUndo: 'No hi ha cap partit disponible per desfer.',
+    invalidStats: "Les estadístiques desades són incompletes. El partit no s’ha registrat.",
     undoSuccess: 'Últim partit desfet.',
     groupDrawPenalty: '≈ Empat (penals) · P{{match}}/3',
     groupMatchWin: '✓ Victòria · P{{match}}/3',

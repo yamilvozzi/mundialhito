@@ -33,7 +33,8 @@ function app() {
   const names = ['defaultState', 'crearSnapshotPartido', 'deshacerUltimoPartido',
     'renovarPlan', 'procesarResultado', 'reiniciarRachas',
     'reiniciarEstadisticasPrincipales', 'continuarTrasCampeonato',
-    'reconstruirRachasDesdeHistorial', 'calcRachas', 'prepararGuardado', 'vaciarGuardado', 'guardar'];
+    'esContadorValido', 'contadorSeguro', 'contadoresGeneralesValidos', 'acumularRachaReal',
+    'calcRachas', 'prepararGuardado', 'vaciarGuardado', 'guardar'];
   vm.runInContext(`const FASES = ['FG','E8','E4','SF','FINAL'];
     const FASE_NOMBRES = {FG:'Fase de Grupos', E8:'Octavos de Final', E4:'Cuartos de Final', SF:'Semifinal', FINAL:'Gran Final'};
     ${names.map(source).join('\n')}
@@ -107,6 +108,35 @@ test('deshacer restaura cada transición, incluidos empates y finales', async ()
         await c.deshacerUltimoPartido();
         assert.deepEqual(copy(c.state), before, 'solo un nivel de deshacer');
       }
+    }
+  }
+});
+
+test('la moneda no prolonga victorias o derrotas consecutivas y deshacer repone la racha previa', async () => {
+  for (const resultado of ['win', 'loss']) {
+    const actual = resultado === 'win' ? 'rachaWinsActual' : 'rachaLossActual';
+    const maximo = resultado === 'win' ? 'rachaWinsMax' : 'rachaLossMax';
+    for (const moneda of ['win', 'loss']) {
+      const { context: c } = app();
+      await c.procesarResultado(resultado, false);
+      await c.procesarResultado(moneda, true);
+      assert.equal(c.state.rachaWinsActual, 0);
+      assert.equal(c.state.rachaLossActual, 0);
+      assert.equal(c.state[maximo], 1);
+      await c.procesarResultado(resultado, false);
+      assert.equal(c.state[actual], 1);
+      assert.equal(c.state[maximo], 1);
+      assert.equal(c.state.totalEmpatados, 1);
+
+      const { context: d } = app();
+      await d.procesarResultado(resultado, false);
+      await d.procesarResultado(resultado, false);
+      const antes = copy({ ...d.state, snapshot: null });
+      await d.procesarResultado(moneda, true);
+      assert.equal(d.state[actual], 0);
+      assert.equal(d.state[maximo], 2);
+      await d.deshacerUltimoPartido();
+      assert.deepEqual(copy(d.state), antes);
     }
   }
 });

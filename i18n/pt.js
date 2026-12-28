@@ -138,6 +138,7 @@ I18N.registrarIdioma('pt', {
     eliminated: "Eliminado em {{phase}}. De volta ao início.",
     champion: 'CAMPEÃO! Taça #{{n}} conquistada.',
     noUndo: 'Não há nenhuma partida disponível para desfazer.',
+    invalidStats: "As estatísticas salvas estão incompletas. A partida não foi registrada.",
     undoSuccess: 'Último jogo desfeito.',
     groupDrawPenalty: '≈ Empate (pênaltis) · P{{match}}/3',
     groupMatchWin: '✓ Vitória · P{{match}}/3',

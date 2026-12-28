@@ -26,7 +26,11 @@ async function testLayout(browser, width) {
   });
   let stored = null;
   let writes = 0;
-  const archives = { seasons: [], racha_seasons: [] };
+  const previousArchives = {
+    seasons: [{ name: 'Temporada anterior', jugados: 21 }],
+    racha_seasons: [{ name: 'Etapa anterior', data: { rachaWinsMax: 4, finalesJugadas: 2 } }]
+  };
+  const archives = structuredClone(previousArchives);
   const errors = [];
 
   try {
@@ -148,6 +152,8 @@ async function testLayout(browser, width) {
 
     await addResult('win');
     await addDraw();
+    assert.equal(stored.rachaWinsActual, 0);
+    assert.equal(stored.rachaLossActual, 0);
     await addResult('loss');
     const activeHistory = structuredClone(stored.historial);
     assert.deepEqual(activeHistory.slice(0, 90), oldMatches);
@@ -168,15 +174,16 @@ async function testLayout(browser, width) {
       await page.locator('#btnArchivarGuardar').click();
       await page.locator('#archivarOverlay').waitFor({ state: 'hidden' });
       assert.match(await page.locator('#flash').textContent(), new RegExp(name));
-      assert.equal(archives[table][0].name, name);
+      assert.deepEqual(archives[table].slice(0, 1), previousArchives[table]);
+      assert.equal(archives[table][1].name, name);
       assert.equal(writes, count);
       assert.deepEqual(stored, before);
       assert.deepEqual(await percentages.allTextContents(), thirds);
     }
-    assert.deepEqual(archives.seasons[0], {
+    assert.deepEqual(archives.seasons[1], {
       user_id: 'fixture-only', name: 'Torneo de prueba', jugados: 3, ganados: 1, perdidos: 1, empatados: 1, copas: 0
     });
-    assert.equal(archives.racha_seasons[0].data.rachaWinsMax, 1);
+    assert.equal(archives.racha_seasons[1].data.rachaWinsMax, 1);
     const savedArchives = structuredClone(archives);
 
     await go('app');

@@ -138,6 +138,7 @@ I18N.registrarIdioma('en', {
     eliminated: 'Eliminated in {{phase}}. Back to the start.',
     champion: 'CHAMPION! Trophy #{{n}} won.',
     noUndo: 'There’s no match available to undo.',
+    invalidStats: "The saved stats are incomplete. The match was not recorded.",
     undoSuccess: 'Last game undone.',
     groupDrawPenalty: '≈ Draw (penalties) · P{{match}}/3',
     groupMatchWin: '✓ Victory · P{{match}}/3',

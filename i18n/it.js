@@ -138,6 +138,7 @@ I18N.registrarIdioma('it', {
     eliminated: "Eliminazione: {{phase}}. Si torna all’inizio.",
     champion: 'CAMPIONE! Coppa #{{n}} conquistata.',
     noUndo: 'Non ci sono partite da annullare.',
+    invalidStats: "Le statistiche salvate sono incomplete. La partita non è stata registrata.",
     undoSuccess: 'Ultima partita annullata.',
     groupDrawPenalty: '≈ Pareggio (rigori) · P{{match}}/3',
     groupMatchWin: '✓ Vittoria · P{{match}}/3',

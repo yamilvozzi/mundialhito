@@ -15,9 +15,9 @@ final suma una **copa** y deja preparado un nuevo torneo antes de guardar o cele
 
 Se distinguen resultado estadístico y competitivo. Un empate suma a empatados,
 y una moneda decide victoria/derrota competitiva, también en grupos. Se puede
-cancelar antes de girar; después del giro hay que confirmar el resultado. Los empates
-son neutros para las rachas: victoria, empate, victoria equivale a dos victorias
-de racha. La moneda es un recurso recreativo, no un mecanismo de azar certificado.
+cancelar antes de girar. Después del giro hay que confirmar el resultado. Un empate
+interrumpe las dos rachas actuales y conserva sus máximos. Una final empatada
+se clasifica competitivamente como ganada o perdida según la moneda.
 
 La **campaña** cuenta partidos hasta la próxima copa e incluye torneos fallidos.
 La copa más rápida/lenta mide ese intervalo. Reiniciar rachas abre otro período
@@ -107,7 +107,9 @@ vacío ni se rellenan datos deportivos. Los arrays esenciales son `fgResultados`
 para cualquier JSON arbitrario; no reparar datos dañados sin revisar su origen.
 
 Se completan preferencias ausentes compatibles y se reconstruyen rachas en memoria
-cuando el historial es interpretable. Leer no provoca un guardado. La carga y las
+cuando el historial y su corte permiten verificar el cálculo. Leer no provoca un
+guardado. Si falta un contador general o tiene un valor inválido, registrar un
+partido muestra un aviso y conserva el estado deportivo. La carga y las
 operaciones asíncronas llevan una versión de sesión; una respuesta vieja no habilita
 ni modifica otra sesión, incluso de la misma cuenta.
 
@@ -142,11 +144,24 @@ de fase `FG`, `E8`, `E4`, `SF`, `FINAL`. Los dos últimos códigos numéricos si
 octavos y cuartos, no referencias documentales. `FINAL` solo se traduce visualmente.
 
 `interpretarPartidoHistorico` reconoce textos con o sin fecha, penales antiguos con
-`res` win/loss y los posteriores con `res` draw. `reconstruirRachasDesdeHistorial`
-parte de `rachaResetIndex`. Si encuentra una entrada contradictoria, desconocida o
-un corte inválido, conserva los acumuladores existentes; no adivina una reconstrucción
-parcial. Las fotografías archivadas nunca se recalculan. Actividad muestra los
-últimos 20 partidos y agrega otros 20 por pulsación hasta mostrar el historial
+`res` win/loss y los posteriores con `res` draw. Un empate inequívoco puede cortar
+una racha real aun cuando falte la definición competitiva de esa final.
+`acumularRachaReal` aplica la misma regla al registro y a la reconstrucción.
+
+Un corte válido de `rachaResetIndex` delimita el período. En cuentas antiguas, un
+cero o un corte ausente puede corresponder a un reinicio que no registraba el
+índice. En esos casos se contrastan los posibles cortes con los máximos antiguos.
+Se corrigen las rachas o métricas competitivas solo cuando los cortes compatibles
+dan la misma respuesta para ese bloque.
+
+En un período dudoso se conservan las métricas al cargar. El siguiente partido
+abre una secuencia verificable, con los récords anteriores como piso. El campo
+opcional `rachasReales` del JSON guarda el inicio, la longitud comprobada y, en
+ese caso, los máximos anteriores. Las recargas retoman esa secuencia. Reiniciar
+rachas abre un período sin ese piso y conserva el criterio de medición de copas.
+La carga conserva archivos, entradas históricas, totales generales y copas.
+
+Actividad muestra los últimos 20 partidos y agrega otros 20 por pulsación hasta mostrar el historial
 completo. Los porcentajes se calculan con las estadísticas generales activas.
 
 `crearSnapshotPartido` conserva únicamente los datos deportivos anteriores, longitud
@@ -226,7 +241,7 @@ Las políticas de autoplay pueden bloquear sonido sin impedir registrar la copa.
 
 ## Idiomas
 
-Diez diccionarios: es, ca, en, fr, pt, it, de, zh, ja y ko; **198 claves** por idioma
+Diez diccionarios: es, ca, en, fr, pt, it, de, zh, ja y ko; **199 claves** por idioma
 y plantilla. Español es la base. Una clave ausente cae a español; si tampoco existe,
 se devuelve la propia clave. Un código de idioma desconocido cae a español.
 `{{parametro}}` se interpola como texto literal, incluso valores con símbolos `$`.

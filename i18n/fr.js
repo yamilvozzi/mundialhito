@@ -138,6 +138,7 @@ I18N.registrarIdioma('fr', {
     eliminated: "Élimination : {{phase}}. Retour au début.",
     champion: 'CHAMPION! Coupe #{{n}} conquise.',
     noUndo: 'Aucun match à annuler.',
+    invalidStats: "Les statistiques enregistrées sont incomplètes. Le match n’a pas été enregistré.",
     undoSuccess: 'Dernière partie annulée.',
     groupDrawPenalty: "≈ Nul (tirs au but) · P{{match}}/3",
     groupMatchWin: '✓ Victoire · P{{match}}/3',

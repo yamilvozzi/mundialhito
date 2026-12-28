@@ -3052,6 +3052,7 @@ function defaultState() {
     finalesJugadas:0, finalesGanadas:0, finalesPerdidas:0,
     // Punto de corte para reconstruir rachas: ignorar todo lo anterior a este índice
     rachaResetIndex:0,
+    rachasReales: { desde: 0, hasta: 0 },
     // Preferencias de perfil, idioma, celebraciones y sonido; independientes del estado deportivo.
     nombrePerfil: '',
     nacionalidad: 'AR',
@@ -3433,6 +3434,9 @@ async function cargarEstado() {
     // Resolver compatibilidad antes de registrar partidos, sin guardar por leer.
     // Si el historial no es interpretable, conservar los acumuladores existentes.
     const rachas = reconstruirRachasDesdeHistorial();
+    if (state.rachasReales && !rachas?.rachasReales) {
+      state.rachasReales = { ...state.rachasReales, sinVerificar: true };
+    }
     if (rachas) Object.assign(state, rachas);
     I18N.setLocale(state.idioma);
     guardarIdiomaLocal(state.idioma);
@@ -3814,7 +3818,7 @@ function crearSnapshotPartido() {
   deportivo.eliminatoriasDone = state.eliminatoriasDone.slice();
   ['rachaWinsActual', 'rachaWinsMax', 'rachaLossActual', 'rachaLossMax',
    'copaCampañaActual', 'copaMejorCampaña', 'copaPeorCampaña',
-   'finalesJugadas', 'finalesGanadas', 'finalesPerdidas', 'rachaResetIndex'].forEach(function(campo) {
+   'finalesJugadas', 'finalesGanadas', 'finalesPerdidas', 'rachaResetIndex', 'rachasReales'].forEach(function(campo) {
     rachas[campo] = state[campo];
   });
   return { deportivo, rachas, historialLength: state.historial.length, contadorRenov: state.contadorRenov };
@@ -3837,6 +3841,7 @@ async function deshacerUltimoPartido() {
     // Un reinicio confirmado después del partido se conserva. Ajustar su
     // corte al historial reducido para no saltar el próximo partido.
     state.rachaResetIndex = Math.min(state.rachaResetIndex, state.historial.length);
+    state.rachasReales = { desde: state.rachaResetIndex, hasta: state.historial.length };
   }
   state.snapshot = null;
   renderizar();
@@ -3853,6 +3858,10 @@ async function renovarPlan() {
 
 async function procesarResultado(resultadoCompetitivo, fueEmpate) {
   if (!estadoListo() || salidaEnCurso) return;
+  if (!contadoresGeneralesValidos()) {
+    flash(I18N.t('result.invalidStats'), 'red');
+    return;
+  }
   // Compatibilidad con la versión anterior: FINAL en eliminatoriasDone ya
   // significa copa ganada. El próximo partido pertenece a un nuevo torneo.
   // No reconstruir estadísticas ni modificar el historial guardado.
@@ -3872,30 +3881,36 @@ async function procesarResultado(resultadoCompetitivo, fueEmpate) {
   if (state.contadorRenov > 11) state.contadorRenov = 2;
 
   // ── Migración defensiva ──
-  if (state.rachaWinsActual === undefined) state.rachaWinsActual = 0;
-  if (state.rachaWinsMax === undefined) state.rachaWinsMax = 0;
-  if (state.rachaLossActual === undefined) state.rachaLossActual = 0;
-  if (state.rachaLossMax === undefined) state.rachaLossMax = 0;
   if (state.copaCampañaActual === undefined) state.copaCampañaActual = 0;
   if (state.copaMejorCampaña === undefined) state.copaMejorCampaña = 0;
   if (state.copaPeorCampaña === undefined) state.copaPeorCampaña = 0;
   if (state.finalesJugadas === undefined) state.finalesJugadas = 0;
   if (state.finalesGanadas === undefined) state.finalesGanadas = 0;
   if (state.finalesPerdidas === undefined) state.finalesPerdidas = 0;
-  if (state.rachaResetIndex === undefined) state.rachaResetIndex = 0;
+
+  // Sin un período verificable, el próximo partido inicia una secuencia nueva.
+  // Los máximos guardados sirven de piso, sin extender la racha actual anterior.
+  if (!state.rachasReales || state.rachasReales.sinVerificar) {
+    state.rachasReales = {
+      desde: state.historial.length,
+      maximosPrevios: { victorias: state.rachaWinsMax, derrotas: state.rachaLossMax }
+    };
+    state.rachaWinsActual = 0;
+    state.rachaLossActual = 0;
+  }
 
   // ── Campaña de copa: cuenta todos los partidos jugados hasta ganar una copa.
   // No se reinicia por eliminaciones ni por nuevo torneo — solo al ganar la copa. ──
   state.copaCampañaActual++;
 
-  if (fueEmpate) {
+  const resultadoReal = fueEmpate ? 'draw' : resultadoCompetitivo;
+  if (resultadoReal === 'draw') {
     state.totalEmpatados++;
   } else {
-    if (resultadoCompetitivo === 'win') state.totalGanados++;
-    if (resultadoCompetitivo === 'loss') state.totalPerdidos++;
+    if (resultadoReal === 'win') state.totalGanados++;
+    if (resultadoReal === 'loss') state.totalPerdidos++;
   }
 
-  const pipColor = fueEmpate ? 'draw' : resultadoCompetitivo;
   const fecha = new Date();
   const fechaStr = String(fecha.getDate()).padStart(2,'0') + '/' +
                    String(fecha.getMonth()+1).padStart(2,'0') + '/' +
@@ -3908,7 +3923,7 @@ async function procesarResultado(resultadoCompetitivo, fueEmpate) {
     const label = fueEmpate
       ? 'Empate → ' + (resultadoCompetitivo === 'win' ? 'ganó por penales' : 'perdió por penales')
       : (resultadoCompetitivo === 'win' ? 'Victoria' : 'Derrota');
-    state.historial.push({ res: pipColor, draw: fueEmpate, texto: fechaStr + ' · FG · P' + n + ' — ' + label });
+    state.historial.push({ res: resultadoReal, draw: fueEmpate, texto: fechaStr + ' · FG · P' + n + ' — ' + label });
     if (n === 3) {
       if (wins >= 2) {
         avisar(I18N.t('result.qualified', {wins: wins}), 'green');
@@ -3927,7 +3942,7 @@ async function procesarResultado(resultadoCompetitivo, fueEmpate) {
     const label = fueEmpate
       ? 'Empate → ' + (resultadoCompetitivo === 'win' ? 'ganó por penales' : 'perdió por penales')
       : (resultadoCompetitivo === 'win' ? 'Victoria' : 'Derrota');
-    state.historial.push({ res: pipColor, draw: fueEmpate, texto: fechaStr + ' · ' + FASE_NOMBRES[state.fase] + ' — ' + label });
+    state.historial.push({ res: resultadoReal, draw: fueEmpate, texto: fechaStr + ' · ' + FASE_NOMBRES[state.fase] + ' — ' + label });
     if (resultadoCompetitivo === 'win') {
       state.eliminatoriasDone.push(state.fase);
       if (state.fase === 'FINAL') {
@@ -3961,19 +3976,8 @@ async function procesarResultado(resultadoCompetitivo, fueEmpate) {
       state.fase = 'FG'; state.fgResultados = []; state.eliminatoriasDone = [];
     }
   }
-  // ── Actualizar rachas de victorias/derrotas ──
-  if (!fueEmpate) {
-    if (resultadoCompetitivo === 'win') {
-      state.rachaWinsActual++;
-      state.rachaLossActual = 0;
-      if (state.rachaWinsActual > state.rachaWinsMax) state.rachaWinsMax = state.rachaWinsActual;
-    } else if (resultadoCompetitivo === 'loss') {
-      state.rachaLossActual++;
-      state.rachaWinsActual = 0;
-      if (state.rachaLossActual > state.rachaLossMax) state.rachaLossMax = state.rachaLossActual;
-    }
-  }
-  // Empates no cortan racha (son como puntos neutros)
+  acumularRachaReal(state, resultadoReal);
+  state.rachasReales = { ...state.rachasReales, hasta: state.historial.length };
 
   renderizar();
   if (await guardar() && state === estadoPartido && state.snapshot === snapshotPartido && !salidaEnCurso) {
@@ -4098,13 +4102,49 @@ function verMasPartidos(event) {
 
 // ── RACHAS RENDERIZAR ─────────────────────────────────
 
-// Adaptador de lectura del formato histórico. Estos textos son datos persistidos,
-// no traducciones de interfaz: no usar I18N ni reescribir las entradas.
+function esContadorValido(valor) {
+  return Number.isSafeInteger(valor) && valor >= 0;
+}
+
+function contadorSeguro(valor) {
+  return esContadorValido(valor) ? valor : 0;
+}
+
+function contadoresGeneralesValidos() {
+  return ['totalJugados', 'totalGanados', 'totalEmpatados', 'totalPerdidos', 'copas']
+    .every(campo => esContadorValido(state[campo]));
+}
+
+function rachasRealesVacias() {
+  return { rachaWinsActual: 0, rachaWinsMax: 0, rachaLossActual: 0, rachaLossMax: 0 };
+}
+
+function acumularRachaReal(datos, resultadoReal) {
+  datos.rachaWinsActual = resultadoReal === 'win' ? contadorSeguro(datos.rachaWinsActual) + 1 : 0;
+  datos.rachaLossActual = resultadoReal === 'loss' ? contadorSeguro(datos.rachaLossActual) + 1 : 0;
+  if (resultadoReal === 'win') {
+    datos.rachaWinsMax = Math.max(contadorSeguro(datos.rachaWinsMax), datos.rachaWinsActual);
+  } else if (resultadoReal === 'loss') {
+    datos.rachaLossMax = Math.max(contadorSeguro(datos.rachaLossMax), datos.rachaLossActual);
+  }
+}
+
+// Adaptador de lectura. El texto histórico se conserva tal como fue guardado.
 function interpretarPartidoHistorico(partido) {
-  if (!partido || typeof partido.texto !== 'string') return null;
+  if (!partido || !['win', 'loss', 'draw'].includes(partido.res) ||
+      (partido.draw !== undefined && typeof partido.draw !== 'boolean')) return null;
   const formato = /^(?:\d{2}\/\d{2}\/\d{2} · )?(FG · P[123]|Octavos de Final|Cuartos de Final|Semifinal|Gran Final) — (Victoria|Derrota|Empate → (?:ganó por penales|perdió por penales|victoria penales|derrota penales))$/;
-  const partes = partido.texto.match(formato);
-  if (!partes) return null;
+  const partes = typeof partido.texto === 'string' && partido.texto.match(formato);
+  if (!partes) {
+    // Un empate acreditado corta la racha aunque no podamos clasificar la final.
+    const empateClaro = partido.draw === true || (partido.res === 'draw' && partido.draw === undefined);
+    const textoCompatible = partido.texto == null ||
+      (typeof partido.texto === 'string' && (!partido.texto || / — Empate(?:$| → )/.test(partido.texto)));
+    if (empateClaro && textoCompatible) {
+      return { real: 'draw', esFinal: null, competitivo: null };
+    }
+    return null;
+  }
   const porPenales = partes[2].startsWith('Empate → ');
   const resultadoTexto = /^(Victoria|Empate → (ganó por penales|victoria penales))$/.test(partes[2]) ? 'win' : 'loss';
   // Las versiones iniciales guardaban win/loss incluso con draw:true.
@@ -4112,40 +4152,31 @@ function interpretarPartidoHistorico(partido) {
   const resultado = partido.res === 'draw' ? resultadoTexto : partido.res;
   if ((resultado !== 'win' && resultado !== 'loss') || resultado !== resultadoTexto) return null;
   if (partido.res === 'draw' && !porPenales) return null;
-  if (partido.draw !== undefined && Boolean(partido.draw) !== porPenales) return null;
-  return { esFinal: partes[1] === 'Gran Final', fueEmpate: porPenales, resultado: resultado };
+  if (partido.draw !== undefined && partido.draw !== porPenales) return null;
+  return { real: porPenales ? 'draw' : resultado, esFinal: partes[1] === 'Gran Final', competitivo: resultado };
 }
 
-function reconstruirRachasDesdeHistorial() {
-  // Función pura: devuelve métricas o null si faltan datos interpretables.
-  // El corte es autoritativo, incluso si todas las métricas guardadas son cero.
-  if (!Array.isArray(state.historial)) return null;
-  const resetIdx = state.rachaResetIndex === undefined ? 0 : state.rachaResetIndex;
-  if (!Number.isInteger(resetIdx) || resetIdx < 0 || resetIdx > state.historial.length) return null;
+function reconstruirRachasReales(partidos, desde, empatesNeutros = false) {
+  const rachas = rachasRealesVacias();
+  for (let i = desde; i < partidos.length; i++) {
+    if (!partidos[i]) return null;
+    if (!empatesNeutros || partidos[i].real !== 'draw') acumularRachaReal(rachas, partidos[i].real);
+  }
+  return rachas;
+}
+
+function reconstruirMetricasCompetitivas(partidos, desde) {
   const rachas = {
-    rachaWinsActual: 0, rachaWinsMax: 0, rachaLossActual: 0, rachaLossMax: 0,
     copaCampañaActual: 0, copaMejorCampaña: 0, copaPeorCampaña: 0,
     finalesJugadas: 0, finalesGanadas: 0, finalesPerdidas: 0
   };
-  for (let i = resetIdx; i < state.historial.length; i++) {
-    const partido = interpretarPartidoHistorico(state.historial[i]);
-    if (!partido) return null; // No reemplazar cifras válidas por una reconstrucción parcial.
+  for (let i = desde; i < partidos.length; i++) {
+    const partido = partidos[i];
+    if (!partido || !partido.competitivo) return null;
     rachas.copaCampañaActual++;
-    if (!partido.fueEmpate) {
-      if (partido.resultado === 'win') {
-        rachas.rachaWinsActual++;
-        rachas.rachaLossActual = 0;
-        rachas.rachaWinsMax = Math.max(rachas.rachaWinsMax, rachas.rachaWinsActual);
-      } else {
-        rachas.rachaLossActual++;
-        rachas.rachaWinsActual = 0;
-        rachas.rachaLossMax = Math.max(rachas.rachaLossMax, rachas.rachaLossActual);
-      }
-    }
-    // Los empates son neutros en rachas, pero su desenlace sí decide finales/copas.
     if (partido.esFinal) {
       rachas.finalesJugadas++;
-      if (partido.resultado === 'win') {
+      if (partido.competitivo === 'win') {
         rachas.finalesGanadas++;
         if (rachas.copaMejorCampaña === 0 || rachas.copaCampañaActual < rachas.copaMejorCampaña) {
           rachas.copaMejorCampaña = rachas.copaCampañaActual;
@@ -4159,6 +4190,105 @@ function reconstruirRachasDesdeHistorial() {
     }
   }
   return rachas;
+}
+
+function buscarCortesLegados(partidos) {
+  const { rachaWinsMax, rachaLossMax } = state;
+  if (!esContadorValido(rachaWinsMax) || !esContadorValido(rachaLossMax)) return null;
+  // Los máximos de cada sufijo son iguales al recorrerlo de atrás hacia delante.
+  // Aquí se omiten empates únicamente para identificar cortes con la regla antigua.
+  const rachas = rachasRealesVacias();
+  let primero = null, ultimo = null;
+  for (let i = partidos.length; i >= 0; i--) {
+    if (i < partidos.length) {
+      if (!partidos[i]) return null;
+      if (partidos[i].real !== 'draw') acumularRachaReal(rachas, partidos[i].real);
+    }
+    if (rachas.rachaWinsMax === rachaWinsMax && rachas.rachaLossMax === rachaLossMax) {
+      primero = i;
+      if (ultimo === null) ultimo = i;
+    }
+  }
+  return primero === null ? null : { primero, ultimo };
+}
+
+function metricasIguales(primera, segunda) {
+  return !!primera && !!segunda && Object.keys(primera).every(campo => primera[campo] === segunda[campo]);
+}
+
+function finalesSuficientes(metricas) {
+  return metricas && ['finalesJugadas', 'finalesGanadas', 'finalesPerdidas']
+    .every(campo => contadorSeguro(state[campo]) <= metricas[campo]);
+}
+
+function rachasDentroDelPeriodo(disponibles, previos) {
+  return contadorSeguro(state.rachaWinsActual) <= disponibles && contadorSeguro(state.rachaLossActual) <= disponibles &&
+    contadorSeguro(state.rachaWinsMax) <= Math.max(disponibles, contadorSeguro(previos?.victorias)) &&
+    contadorSeguro(state.rachaLossMax) <= Math.max(disponibles, contadorSeguro(previos?.derrotas));
+}
+
+function reconstruirRachasDesdeHistorial() {
+  if (!Array.isArray(state.historial)) return null;
+  const longitud = state.historial.length;
+  const corte = state.rachaResetIndex;
+  const periodo = state.rachasReales;
+  const periodoValido = periodo && !periodo.sinVerificar && esContadorValido(periodo.desde) && periodo.hasta === longitud &&
+    periodo.desde <= longitud && (!esContadorValido(corte) || periodo.desde >= corte) &&
+    rachasDentroDelPeriodo(longitud - periodo.desde, periodo.maximosPrevios);
+  const historialSuficiente = contadoresGeneralesValidos() && state.totalJugados <= longitud &&
+    state.totalJugados === state.totalGanados + state.totalEmpatados + state.totalPerdidos &&
+    contadorSeguro(periodo?.hasta) <= longitud && longitud > 0;
+  const corteExplicito = historialSuficiente && esContadorValido(corte) && corte > 0 && corte <= longitud;
+  const partidos = state.historial.map(interpretarPartidoHistorico);
+  let reales = null, competitivas = null, periodoRecuperado = null;
+
+  if (periodoValido) {
+    reales = reconstruirRachasReales(partidos, periodo.desde);
+    if (reales) {
+      periodoRecuperado = periodo;
+      const previos = periodo.maximosPrevios;
+      reales.rachaWinsMax = Math.max(reales.rachaWinsMax, contadorSeguro(previos?.victorias));
+      reales.rachaLossMax = Math.max(reales.rachaLossMax, contadorSeguro(previos?.derrotas));
+    }
+  }
+  if (corteExplicito) {
+    const partidosDelPeriodo = longitud - corte;
+    if (!periodoValido && rachasDentroDelPeriodo(partidosDelPeriodo)) {
+      const rachasLegadas = reconstruirRachasReales(partidos, corte, true);
+      // Los máximos guardados por encima incluso de la regla anterior son
+      // evidencia de que el historial podría haber perdido partidos.
+      if (rachasLegadas && Object.keys(rachasLegadas)
+        .every(campo => contadorSeguro(state[campo]) <= rachasLegadas[campo])) {
+        reales = reconstruirRachasReales(partidos, corte);
+        periodoRecuperado = { desde: corte, hasta: longitud };
+      }
+    }
+    if (['copaCampañaActual', 'copaMejorCampaña', 'copaPeorCampaña', 'finalesJugadas', 'finalesGanadas', 'finalesPerdidas']
+      .every(campo => contadorSeguro(state[campo]) <= partidosDelPeriodo)) {
+      const metricas = reconstruirMetricasCompetitivas(partidos, corte);
+      if (finalesSuficientes(metricas)) competitivas = metricas;
+    }
+  } else if (!periodo && historialSuficiente && (corte === 0 || corte === undefined)) {
+    const cortes = buscarCortesLegados(partidos);
+    if (cortes) {
+      const primera = reconstruirRachasReales(partidos, cortes.primero);
+      const ultima = reconstruirRachasReales(partidos, cortes.ultimo);
+      // Al acortar un sufijo, rachas actuales y máximos solo pueden disminuir.
+      if (metricasIguales(primera, ultima)) {
+        reales = primera;
+        periodoRecuperado = { desde: cortes.primero, hasta: longitud };
+      }
+
+      const primeraCompetitiva = reconstruirMetricasCompetitivas(partidos, cortes.primero);
+      const ultimaCompetitiva = reconstruirMetricasCompetitivas(partidos, cortes.ultimo);
+      // Si ambas incluyen las mismas finales, solo cambia la longitud de la primera campaña.
+      if (metricasIguales(primeraCompetitiva, ultimaCompetitiva) && finalesSuficientes(primeraCompetitiva)) {
+        competitivas = primeraCompetitiva;
+      }
+    }
+  }
+  if (!reales && !competitivas) return null;
+  return { ...reales, ...competitivas, ...(periodoRecuperado && { rachasReales: periodoRecuperado }) };
 }
 
 function calcRachas() {
@@ -4528,6 +4658,7 @@ async function reiniciarRachas() {
   if (!ok) return;
   // Marcar el punto de corte: la reconstrucción ignorará todo lo anterior a este índice
   state.rachaResetIndex = (state.historial || []).length;
+  state.rachasReales = { desde: state.rachaResetIndex, hasta: state.historial.length };
   // Deshacer puede quitar el partido, pero no anular este reinicio manual.
   if (state.snapshot) state.snapshot.rachas = null;
   state.rachaWinsActual = 0; state.rachaWinsMax = 0;

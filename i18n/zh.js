@@ -138,6 +138,7 @@ I18N.registrarIdioma('zh', {
     eliminated: "在{{phase}}中被淘汰。重新开始。",
     champion: '冠军！杯#{{n}} 被征服。',
     noUndo: '没有可撤销的比赛。',
+    invalidStats: "已保存的统计数据不完整，比赛未记录。",
     undoSuccess: '上一场比赛已取消。',
     groupDrawPenalty: "≈ 平局（点球） · P{{match}}/3",
     groupMatchWin: '✓ 胜利 · P{{match}}/3',

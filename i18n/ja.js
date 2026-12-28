@@ -138,6 +138,7 @@ I18N.registrarIdioma('ja', {
     eliminated: "{{phase}}で敗退。最初に戻ります。",
     champion: 'チャンピオン！カップ #{{n}} を制覇しました。',
     noUndo: '取り消せる試合はありません。',
+    invalidStats: "保存済みの成績データが不完全なため、試合を記録できませんでした。",
     undoSuccess: '最後のゲームが取り消されました。',
     groupDrawPenalty: "≈ 引き分け (PK戦) · P{{match}}/3",
     groupMatchWin: '✓ 勝利 · P{{match}}/3',

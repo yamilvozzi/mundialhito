@@ -129,6 +129,7 @@ I18N.registrarIdioma('es', {
       eliminated: 'Eliminado en {{phase}}. Volvés al inicio.',
       champion: '¡CAMPEÓN! Copa #{{n}} conquistada.',
       noUndo: 'No hay un partido disponible para deshacer.',
+      invalidStats: "Las estadísticas guardadas están incompletas. No se registró el partido.",
       undoSuccess: 'Último partido deshecho.',
       groupDrawPenalty: '≈ Empate (penales) · P{{match}}/3',
       groupMatchWin: '✓ Victoria · P{{match}}/3',

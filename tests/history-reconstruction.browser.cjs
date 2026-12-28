@@ -23,12 +23,13 @@ const root=path.join(__dirname,'..');
   });
   await page.goto('http://mundialhito.test/');await page.locator('#appScreen').waitFor({state:'visible'});
   const read=()=>page.evaluate(()=>({metrics:calcRachas(),state:structuredClone(state),pending:hayCambiosSinGuardar()}));
-  const before=await read();assert.deepEqual(before.state,stored);assert.equal(writes,0);
+  const before=await read();assert.deepEqual(before.state,{...stored,rachasReales:{desde:60,hasta:60}});assert.equal(writes,0);
   await page.evaluate(()=>irARachas());assert.deepEqual(await read(),before);assert.equal(writes,0);
   assert.deepEqual(before.metrics,{rwa:0,rwm:0,rla:0,rlm:0,cca:0,cmej:0,cpeo:0,fj:0,fg:0,fp:0});
   // Un estado anterior con una final por penales y acumuladores parciales.
-  const legacy=historicalState();legacy.rachaResetIndex=0;legacy.rachaWinsMax=1;
-  legacy.historial[6]={res:'draw',draw:true,texto:'27/07/26 · Gran Final — Empate → ganó por penales'};
+  const legacy=historicalState();legacy.rachaResetIndex=1;legacy.rachaWinsMax=1;
+  legacy.historial.unshift(legacy.historial[0]);
+  legacy.historial[7]={res:'draw',draw:true,texto:'27/07/26 · Gran Final — Empate → ganó por penales'};
   let expected;
   for(const visitFirst of [false,true]){
    stored=structuredClone(legacy);writes=0;await page.reload();await page.locator('#appScreen').waitFor({state:'visible'});
@@ -37,13 +38,13 @@ const root=path.join(__dirname,'..');
    await page.evaluate(()=>procesarResultado('win',false));const after=await read();
    if(expected)assert.deepEqual(after.metrics,expected);else expected=after.metrics;
    assert.equal(after.metrics.rwa,1);assert.equal(after.metrics.cca,4);assert.equal(after.metrics.fj,8);
-   assert.equal(stored.historial.length,61);assert.deepEqual(stored.historial.slice(0,60),legacy.historial);
+   assert.equal(stored.historial.length,62);assert.deepEqual(stored.historial.slice(0,61),legacy.historial);
    assert.equal(stored.totalJugados,1);assert.equal(stored.copas,0);assert.equal('snapshot' in stored,false);
    const count=writes;await page.evaluate(()=>irARachas());assert.deepEqual(await read(),after);assert.equal(writes,count);
   }
   // Cambiar idioma no cambia métricas ni textos históricos; recargar conserva ambas cosas.
   await page.evaluate(async()=>{await irAConfig();onChangeIdioma('en');await vaciarGuardado();await irARachas();});
-  assert.deepEqual((await read()).metrics,expected);assert.deepEqual(stored.historial.slice(0,60),legacy.historial);
+  assert.deepEqual((await read()).metrics,expected);assert.deepEqual(stored.historial.slice(0,61),legacy.historial);
   const count=writes;await page.reload();await page.locator('#appScreen').waitFor({state:'visible'});await page.evaluate(()=>irARachas());
   assert.deepEqual((await read()).metrics,expected);assert.equal(writes,count);
   if(process.env.QA_OUTPUT_DIR)await page.screenshot({path:path.join(process.env.QA_OUTPUT_DIR,`a8-rachas-${width}.png`),fullPage:true});
