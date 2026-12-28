@@ -39,8 +39,8 @@ const names=['Temporada 2026','Peña Ñandú — José & Ana "A" \'B\'','<b>text
    }
   }
   assert.equal(await page.evaluate(()=>window.injected),undefined);
-  // Historial reciente: texto y atributo de resultado tampoco deben crear HTML.
-  await page.evaluate(()=>{state.historial=[{res:'win" onclick="window.injected=true',texto:'<img src=x onerror="window.injected=true">'}];renderizar();});
+  // Historial de partidos: texto y atributo de resultado tampoco deben crear HTML.
+  await page.evaluate(()=>{state.historial=[{res:'win" onclick="window.injected=true',texto:'<img src=x onerror="window.injected=true">'}];irAActividad();});
   assert.equal(await page.locator('#historialMob span').textContent(),'<img src=x onerror="window.injected=true">');
   assert.equal(await page.locator('#historialMob img, #historialDt img, #historialMob [onclick]').count(),0);
   // El ID pasa como dato al handler, sin evaluación como JavaScript ni selector interpolado.

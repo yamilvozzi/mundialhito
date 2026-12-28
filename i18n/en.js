@@ -89,7 +89,7 @@ I18N.registrarIdioma('en', {
   },
   activity: {
     title: 'Activity',
-    subtitle: 'Recent plan and history'
+    subtitle: 'Match plan and history'
   },
   copas: {
     trophiesWon: 'Cups won',
@@ -137,23 +137,24 @@ I18N.registrarIdioma('en', {
     advancedTo: 'You advanced to {{phase}}',
     eliminated: 'Eliminated in {{phase}}. Back to the start.',
     champion: 'CHAMPION! Trophy #{{n}} won.',
-    noUndo: 'There is nothing to undo.',
+    noUndo: 'There’s no match available to undo.',
     undoSuccess: 'Last game undone.',
     groupDrawPenalty: '≈ Draw (penalties) · P{{match}}/3',
     groupMatchWin: '✓ Victory · P{{match}}/3',
     groupMatchLoss: '✗ Defeat · P{{match}}/3',
     resetTournamentConfirmTitle: 'Reset tournament',
-    resetTournamentConfirmBody: 'You start a new tournament. Your stats and cups are preserved.',
+    resetTournamentConfirmBody: 'This resets the current tournament. Overall stats, cups, streaks and match history are kept.',
     resetTournamentSuccess: 'Tournament reset.',
     resetAllConfirmTitle: 'Reset all',
-    resetAllConfirmBody: 'Reset your statistics, cups and the current tournament. Streaks, history and match plan are preserved. This action cannot be undone.',
-    resetAllSuccess: 'Tournament statistics reset.'
+    resetAllConfirmBody: 'This resets the current tournament, overall stats and cups. Streaks, the match plan, match history, archives and preferences are kept. This action can’t be undone.',
+    resetAllSuccess: 'Overall stats, cups and tournament reset.'
   },
   plan: {
     title: '10-match plan',
     matchNumber: 'Completed',
     renew: 'Renew',
-    recentHistory: 'Recent history',
+    matchHistory: 'Match history',
+    showMore: 'Show more',
     emptyHistory: 'No matches registered yet.',
     renewed: 'Plan renewed: 0 of 10 completed',
     nextMatch: 'Next match: {{number}}'
@@ -178,6 +179,7 @@ I18N.registrarIdioma('en', {
     title: 'Streaks',
     subtitle: 'Personal records',
     empty: 'There are no matches registered yet.<br>Play your first match to start seeing your streaks.',
+    resultPercentages: 'Result percentages',
     winStreak: 'Consecutive victories',
     lossStreak: 'Consecutive losses',
     historicRecord: 'All-time record',
@@ -191,10 +193,10 @@ I18N.registrarIdioma('en', {
     lost: 'Losses',
     resetButton: 'Reset streaks',
     resetConfirmTitle: 'Reset streaks',
-    resetConfirmBody: 'All streaks return to zero. History and statistics are preserved.',
+    resetConfirmBody: 'This resets streaks, cup campaigns and finals records. Overall stats and match history are kept.',
     resetSuccess: 'Streaks reset. A new cycle starts now.',
     archiveType: 'Streaks',
-    archiveDescription: 'Save the current status of your streaks.',
+    archiveDescription: 'Save this period’s streak records and finals stats. The current period stays active.',
     archivePlaceholder: 'e.g. Stage 2025',
     archiveSaving: 'Saving...',
     archiveError: 'Error saving. Try again.',
@@ -234,7 +236,7 @@ I18N.registrarIdioma('en', {
   archive: {
     title: 'Archive',
     seasonType: 'Season',
-    seasonDescription: 'Save current statistics.',
+    seasonDescription: 'Save your current overall stats and cups as a season. Your active data is kept.',
     seasonPlaceholder: 'e.g. Season 2026',
     saving: 'Saving...',
     saveError: 'Error saving. Try again.',

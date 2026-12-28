@@ -89,7 +89,7 @@ I18N.registrarIdioma('pt', {
   },
   activity: {
     title: 'Atividade',
-    subtitle: "Plano e histórico recentes"
+    subtitle: 'Plano e histórico de partidas'
   },
   copas: {
     trophiesWon: 'Taças vencidas',
@@ -137,23 +137,24 @@ I18N.registrarIdioma('pt', {
     advancedTo: "Você avançou para {{phase}}",
     eliminated: "Eliminado em {{phase}}. De volta ao início.",
     champion: 'CAMPEÃO! Taça #{{n}} conquistada.',
-    noUndo: 'Não há movimento para desfazer.',
+    noUndo: 'Não há nenhuma partida disponível para desfazer.',
     undoSuccess: 'Último jogo desfeito.',
     groupDrawPenalty: '≈ Empate (pênaltis) · P{{match}}/3',
     groupMatchWin: '✓ Vitória · P{{match}}/3',
     groupMatchLoss: '✗ Derrota · P{{match}}/3',
     resetTournamentConfirmTitle: 'Reiniciar torneio',
-    resetTournamentConfirmBody: 'Você inicia um novo torneio. Suas estatísticas e copas são preservadas.',
+    resetTournamentConfirmBody: 'O torneio atual será reiniciado. As estatísticas gerais, as copas, as sequências e o histórico de partidas serão mantidos.',
     resetTournamentSuccess: 'Torneio reiniciado.',
     resetAllConfirmTitle: 'Reinicie tudo',
-    resetAllConfirmBody: 'Redefina suas estatísticas, copas e o torneio atual. Sequências, histórico e plano de jogo são preservados. Esta ação não pode ser desfeita.',
-    resetAllSuccess: 'Estatísticas do torneio redefinidas.'
+    resetAllConfirmBody: 'O torneio atual, as estatísticas gerais e as copas serão reiniciados. As sequências, o plano, o histórico de partidas, os arquivos e as preferências serão mantidos. Esta ação não pode ser desfeita.',
+    resetAllSuccess: 'Estatísticas gerais, copas e torneio reiniciados.'
   },
   plan: {
     title: 'Plano de 10 jogos',
     matchNumber: 'Concluídos',
     renew: 'Renovar',
-    recentHistory: "Histórico recente",
+    matchHistory: 'Histórico de partidas',
+    showMore: 'Ver mais',
     emptyHistory: 'Nenhuma partida registrada ainda.',
     renewed: 'Plano renovado: 0 de 10 concluídos',
     nextMatch: 'Próxima partida: {{number}}'
@@ -178,6 +179,7 @@ I18N.registrarIdioma('pt', {
     title: "Sequências",
     subtitle: 'Registros pessoais',
     empty: 'Ainda não há partidas registradas.<br>Jogue sua primeira partida para começar a ver suas sequências.',
+    resultPercentages: 'Porcentagens de resultados',
     winStreak: 'Vitórias consecutivas',
     lossStreak: "Derrotas consecutivas",
     historicRecord: 'Registro histórico',
@@ -191,10 +193,10 @@ I18N.registrarIdioma('pt', {
     lost: 'Perdidas',
     resetButton: 'Reiniciar sequências',
     resetConfirmTitle: 'Reiniciar sequências',
-    resetConfirmBody: 'Todas as sequências voltam a zero. O histórico e as estatísticas são preservadas.',
+    resetConfirmBody: 'As sequências, as campanhas de copa e os registros de finais voltarão a zero. As estatísticas gerais e o histórico de partidas serão mantidos.',
     resetSuccess: 'Sequências reiniciadas. Novo ciclo a partir de agora.',
     archiveType: "Sequências",
-    archiveDescription: 'Salve o status atual de suas sequências.',
+    archiveDescription: 'Salve os recordes de sequências e as estatísticas de finais deste período. O período atual continua ativo.',
     archivePlaceholder: 'Ex: Etapa 2025',
     archiveSaving: 'Salvando...',
     archiveError: 'Erro ao salvar. Tente novamente.',
@@ -234,7 +236,7 @@ I18N.registrarIdioma('pt', {
   archive: {
     title: "Arquivar",
     seasonType: 'Temporada',
-    seasonDescription: 'Salve as estatísticas atuais.',
+    seasonDescription: 'Salve as estatísticas gerais e as copas atuais como uma temporada. Os dados ativos serão mantidos.',
     seasonPlaceholder: 'Ex: Temporada 2026',
     saving: 'Salvando...',
     saveError: 'Erro ao salvar. Tente novamente.',

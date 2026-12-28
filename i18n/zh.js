@@ -89,7 +89,7 @@ I18N.registrarIdioma('zh', {
   },
   activity: {
     title: '活动',
-    subtitle: '最近的计划和历史'
+    subtitle: '比赛计划与记录'
   },
   copas: {
     trophiesWon: '赢得的奖杯',
@@ -137,23 +137,24 @@ I18N.registrarIdioma('zh', {
     advancedTo: '您已移至 {{phase}}',
     eliminated: "在{{phase}}中被淘汰。重新开始。",
     champion: '冠军！杯#{{n}} 被征服。',
-    noUndo: '没有任何动作可以撤消。',
+    noUndo: '没有可撤销的比赛。',
     undoSuccess: '上一场比赛已取消。',
     groupDrawPenalty: "≈ 平局（点球） · P{{match}}/3",
     groupMatchWin: '✓ 胜利 · P{{match}}/3',
     groupMatchLoss: "✗ 失利 · P{{match}}/3",
     resetTournamentConfirmTitle: '重新开始比赛',
-    resetTournamentConfirmBody: '您开始一场新的锦标赛。您的统计数据和奖杯将被保留。',
+    resetTournamentConfirmBody: '当前锦标赛将重置。总统计、奖杯、连胜连败纪录和比赛记录将保留。',
     resetTournamentSuccess: '比赛重新开始。',
     resetAllConfirmTitle: '重新启动一切',
-    resetAllConfirmBody: '重置您的统计数据、杯赛和当前锦标赛。连续纪录、历史记录和比赛计划都会被保留。此操作无法撤消。',
-    resetAllSuccess: '锦标赛统计数据重置。'
+    resetAllConfirmBody: '当前锦标赛、总统计和奖杯将重置。连胜连败纪录、比赛计划、比赛记录、归档和偏好设置将保留。此操作无法撤销。',
+    resetAllSuccess: '总统计、奖杯和锦标赛已重置。'
   },
   plan: {
     title: '10 比赛计划',
     matchNumber: '已完成',
     renew: '更新',
-    recentHistory: '最近的历史',
+    matchHistory: '比赛记录',
+    showMore: '查看更多',
     emptyHistory: '尚未注册任何比赛。',
     renewed: '计划已更新：已完成 0/10 场',
     nextMatch: '下一场：{{number}}'
@@ -178,6 +179,7 @@ I18N.registrarIdioma('zh', {
     title: "连续纪录",
     subtitle: '个人记录',
     empty: '尚未注册任何比赛。<br>参加您的第一场比赛即可开始查看您的连续纪录。',
+    resultPercentages: '赛果占比',
     winStreak: '连胜',
     lossStreak: "连败",
     historicRecord: '历史记录',
@@ -191,10 +193,10 @@ I18N.registrarIdioma('zh', {
     lost: '负',
     resetButton: '重置连续纪录',
     resetConfirmTitle: '重置连续纪录',
-    resetConfirmBody: '所有连续纪录都归零。历史和统计数据被保留。',
+    resetConfirmBody: '连胜连败纪录、夺冠征程和决赛记录将清零。总统计和比赛记录将保留。',
     resetSuccess: '连续纪录已重置。新的周期从现在开始。',
     archiveType: "连续纪录",
-    archiveDescription: '保存您的连续纪录的当前状态。',
+    archiveDescription: '保存本阶段的连胜连败纪录和决赛统计。当前阶段继续进行。',
     archivePlaceholder: '例如：2025 年阶段',
     archiveSaving: '保存...',
     archiveError: '保存时出错。再试一次。',
@@ -234,7 +236,7 @@ I18N.registrarIdioma('zh', {
   archive: {
     title: "存档",
     seasonType: "赛季",
-    seasonDescription: '保存当前统计数据。',
+    seasonDescription: '将当前总统计和奖杯保存为一个赛季。当前数据将保留。',
     seasonPlaceholder: '例如：2026 年赛季',
     saving: '保存...',
     saveError: '保存时出错。再试一次。',

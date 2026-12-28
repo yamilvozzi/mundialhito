@@ -224,6 +224,19 @@ test('reiniciar estadísticas invalida Deshacer como antes', async () => {
   assert.deepEqual(copy(c.state), before);
 });
 
+test('una reversión obsoleta no trunca el historial ni modifica los totales', async () => {
+  const { context: c, writes } = app();
+  await c.procesarResultado('win', false);
+  await c.procesarResultado('loss', false);
+  await c.procesarResultado('loss', false);
+  c.state.snapshot.historialLength = 0;
+  const before = copy({ ...c.state, snapshot: null });
+  const count = writes.length;
+  await c.deshacerUltimoPartido();
+  assert.deepEqual(copy(c.state), before);
+  assert.equal(writes.length, count);
+});
+
 test('tres ciclos completos muestran 0..10 y Deshacer restaura cada transición', async () => {
   const { context: c } = app();
   assert.equal(c.state.contadorRenov, 1);

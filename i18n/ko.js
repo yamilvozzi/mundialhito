@@ -89,7 +89,7 @@ I18N.registrarIdioma('ko', {
   },
   activity: {
     title: '활동',
-    subtitle: '최근 계획 및 내역'
+    subtitle: '경기 계획 및 기록'
   },
   copas: {
     trophiesWon: '컵 우승',
@@ -137,23 +137,24 @@ I18N.registrarIdioma('ko', {
     advancedTo: '{{phase}}(으)로 이동했습니다.',
     eliminated: "{{phase}}에서 탈락. 처음으로 돌아갑니다.",
     champion: '챔피언! 컵 #{{n}}을(를) 정복했습니다.',
-    noUndo: '실행 취소할 동작이 없습니다.',
+    noUndo: '취소할 수 있는 경기가 없습니다.',
     undoSuccess: '마지막 게임이 취소되었습니다.',
     groupDrawPenalty: "≈ 무승부 (승부차기) · P{{match}}/3",
     groupMatchWin: '✓ 승리 · P{{match}}/3',
     groupMatchLoss: '✗ 패배 · P{{match}}/3',
     resetTournamentConfirmTitle: '토너먼트 다시 시작',
-    resetTournamentConfirmBody: '새로운 토너먼트를 시작합니다. 귀하의 통계와 컵은 보존됩니다.',
+    resetTournamentConfirmBody: '진행 중인 토너먼트를 초기화합니다. 전체 통계, 우승컵, 연속 기록, 경기 기록은 유지됩니다.',
     resetTournamentSuccess: '토너먼트가 다시 시작되었습니다.',
     resetAllConfirmTitle: '모든 것을 다시 시작하세요',
-    resetAllConfirmBody: '통계, 컵, 현재 토너먼트를 재설정하세요. 연속 기록, 기록 및 경기 계획이 보존됩니다. 이 작업은 취소할 수 없습니다.',
-    resetAllSuccess: '토너먼트 통계가 재설정되었습니다.'
+    resetAllConfirmBody: '진행 중인 토너먼트, 전체 통계와 우승컵을 초기화합니다. 연속 기록, 경기 계획, 경기 기록, 보관 자료, 설정은 유지됩니다. 이 작업은 되돌릴 수 없습니다.',
+    resetAllSuccess: '전체 통계, 우승컵, 토너먼트를 초기화했습니다.'
   },
   plan: {
     title: '10경기 계획',
     matchNumber: '완료',
     renew: "갱신",
-    recentHistory: "최근 기록",
+    matchHistory: '경기 기록',
+    showMore: '더 보기',
     emptyHistory: "아직 등록된 경기가 없습니다.",
     renewed: '플랜 갱신: 10경기 중 0경기 완료',
     nextMatch: '다음 경기: {{number}}'
@@ -178,6 +179,7 @@ I18N.registrarIdioma('ko', {
     title: "연속 기록",
     subtitle: '개인 기록',
     empty: '아직 등록된 경기가 없습니다.<br>첫 번째 경기를 플레이하여 연속 기록을 확인하세요.',
+    resultPercentages: '경기 결과 비율',
     winStreak: '연속 승리',
     lossStreak: "연속 패배",
     historicRecord: '역사적 기록',
@@ -191,10 +193,10 @@ I18N.registrarIdioma('ko', {
     lost: '패배',
     resetButton: '연속 기록 다시 시작',
     resetConfirmTitle: '연속 기록 다시 시작',
-    resetConfirmBody: '모든 연속 기록이 0으로 돌아갑니다. 경기 내역과 통계는 보존됩니다.',
+    resetConfirmBody: '연속 기록, 우승까지의 경기 기록, 결승 성적을 초기화합니다. 전체 통계와 경기 기록은 유지됩니다.',
     resetSuccess: '연속 기록를 다시 시작했습니다. 이제부터 새로운 사이클.',
     archiveType: "연속 기록",
-    archiveDescription: '현재 연속 기록 상태를 저장하세요.',
+    archiveDescription: '이 기간의 연속 기록과 결승 성적을 저장합니다. 현재 기록 기간은 계속됩니다.',
     archivePlaceholder: '예: 2025년 단계',
     archiveSaving: "저장 중...",
     archiveError: '저장하는 중에 오류가 발생했습니다. 다시 시도해 보세요.',
@@ -234,7 +236,7 @@ I18N.registrarIdioma('ko', {
   archive: {
     title: "보관",
     seasonType: "시즌",
-    seasonDescription: '현재 통계를 저장합니다.',
+    seasonDescription: '현재 전체 통계와 우승컵을 시즌으로 저장합니다. 현재 데이터는 유지됩니다.',
     seasonPlaceholder: '예: 2026년 시즌',
     saving: "저장 중...",
     saveError: '저장하는 중에 오류가 발생했습니다. 다시 시도해 보세요.',

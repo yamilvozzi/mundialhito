@@ -138,6 +138,15 @@ test('sin filas y sin error: inicializa y permite guardar al usuario nuevo', asy
   assert.equal(writes[0].row.state.snapshot, undefined);
 });
 
+test('ignora una copia antigua de Deshacer sin tocar el historial ni guardar al cargar', async () => {
+  const { c, fixture, writes } = app();
+  const stored = existing(c);
+  fixture.response = { data: [{ state: { ...copy(stored), snapshot: JSON.stringify(c.defaultState()) } }], error: null };
+  assert.equal(await c.cargarEstado(), true);
+  assert.deepEqual(copy(c.state), stored);
+  assert.equal(writes.length, 0);
+});
+
 test('errores y respuestas ambiguas bloquean app y ambas vías de guardado', async () => {
   const failures = [
     { data:null, error:{ message:'offline' } },

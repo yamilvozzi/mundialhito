@@ -18,7 +18,7 @@ La instalación inicial necesita acceso al registro npm y a la descarga de Chrom
 En Linux pueden requerirse dependencias del sistema (`npx playwright install --with-deps chromium`).
 La app desplegada es estática y no necesita Node.
 
-- `npm test`: los 59 tests de lógica de seis archivos y las 11 suites de navegador.
+- `npm test`: todas las pruebas de lógica y de navegador.
 - `npm run test:unit`: solo lógica.
 - `npm run test:browser`: solo navegador.
 - `node --test tests/undo.test.cjs`: un archivo de lógica.
@@ -47,6 +47,7 @@ otro servidor. El entorno debe permitir abrir procesos de navegador y puertos lo
 | Carga fallida o incompleta sin sobrescritura, reintento, usuario nuevo y respuestas tardías | `load-state.test.cjs` |
 | Cola de escrituras, debounce, errores, reintento, logout y final persistida | `save-state.test.cjs` |
 | Históricos, campañas, finales por penales, corte de rachas y lectura sin escrituras | `history-reconstruction.test.cjs`, `history-reconstruction.browser.cjs` |
+| Historial de hasta 1.500 partidos, paginación, desplazamiento, porcentajes, archivos, reinicios y Deshacer en desktop y mobile | `match-history.browser.cjs` |
 | Claves, parámetros, plantilla, fallback y vocabulario | `i18n.test.cjs` |
 | Diez idiomas en seis pantallas, representación visual de la final y datos intactos | `i18n.browser.cjs` |
 | Texto malicioso literal, IDs sin ejecutar código fechas ausentes y nombres accesibles de borrado en español, inglés y japonés | `archive-xss.browser.cjs` |

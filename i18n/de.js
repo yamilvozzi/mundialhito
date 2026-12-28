@@ -89,7 +89,7 @@ I18N.registrarIdioma('de', {
   },
   activity: {
     title: 'Aktivität',
-    subtitle: "Aktueller Plan und Verlauf"
+    subtitle: 'Spielplan und Spielverlauf'
   },
   copas: {
     trophiesWon: 'Pokale gewonnen',
@@ -137,23 +137,24 @@ I18N.registrarIdioma('de', {
     advancedTo: "Nächste Runde: {{phase}}",
     eliminated: "Ausgeschieden: {{phase}}. Zurück zum Start.",
     champion: 'CHAMPION! Pokal #{{n}} erobert.',
-    noUndo: 'Es gibt keine Bewegung, die rückgängig gemacht werden könnte.',
+    noUndo: 'Es ist kein Spiel zum Rückgängigmachen verfügbar.',
     undoSuccess: 'Letztes Spiel rückgängig gemacht.',
     groupDrawPenalty: "≈ Unentschieden (Elfmeterschießen) · P{{match}}/3",
     groupMatchWin: '✓ Sieg · P{{match}}/3',
     groupMatchLoss: "✗ Niederlage · P{{match}}/3",
     resetTournamentConfirmTitle: 'Turnier neu starten',
-    resetTournamentConfirmBody: 'Du startest ein neues Turnier. Ihre Statistiken und Pokale bleiben erhalten.',
+    resetTournamentConfirmBody: 'Das laufende Turnier wird zurückgesetzt. Gesamtstatistik, Pokale, Serien und Spielverlauf bleiben erhalten.',
     resetTournamentSuccess: 'Das Turnier wurde neu gestartet.',
     resetAllConfirmTitle: 'Starten Sie alles neu',
-    resetAllConfirmBody: 'Setzen Sie Ihre Statistiken, Pokale und das aktuelle Turnier zurück. Serien, Verlauf und Matchplan bleiben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.',
-    resetAllSuccess: 'Turnierstatistiken zurückgesetzt.'
+    resetAllConfirmBody: 'Das laufende Turnier, die Gesamtstatistik und die Pokale werden zurückgesetzt. Serien, Spielplan, Spielverlauf, Archive und Einstellungen bleiben erhalten. Diese Aktion kann nicht rückgängig gemacht werden.',
+    resetAllSuccess: 'Gesamtstatistik, Pokale und Turnier wurden zurückgesetzt.'
   },
   plan: {
     title: '10-Match-Plan',
     matchNumber: 'Abgeschlossen',
     renew: 'Erneuern',
-    recentHistory: "Letzte Spiele",
+    matchHistory: 'Spielverlauf',
+    showMore: 'Mehr anzeigen',
     emptyHistory: 'Noch keine Spiele registriert.',
     renewed: 'Plan erneuert: 0 von 10 abgeschlossen',
     nextMatch: 'Nächstes Spiel: {{number}}'
@@ -178,6 +179,7 @@ I18N.registrarIdioma('de', {
     title: "Serien",
     subtitle: "Persönliche Rekorde",
     empty: 'Es sind noch keine Spiele registriert.<br>Spielen Sie Ihr erstes Spiel, um Ihre Serien zu sehen.',
+    resultPercentages: 'Ergebnisanteile',
     winStreak: 'Siege in Folge',
     lossStreak: "Niederlagen in Folge",
     historicRecord: 'Historischer Rekord',
@@ -191,10 +193,10 @@ I18N.registrarIdioma('de', {
     lost: 'Verloren',
     resetButton: 'Serien neu starten',
     resetConfirmTitle: 'Serien neu starten',
-    resetConfirmBody: 'Alle Serien gehen auf Null zurück. Verlauf und Statistiken bleiben erhalten.',
+    resetConfirmBody: 'Serien, Pokalkampagnen und Finalbilanzen werden zurückgesetzt. Gesamtstatistik und Spielverlauf bleiben erhalten.',
     resetSuccess: 'Serien neu gestartet. Ab sofort neuer Zyklus.',
     archiveType: "Serien",
-    archiveDescription: 'Speichern Sie den aktuellen Status Ihrer Serien.',
+    archiveDescription: 'Speichern Sie die Serienrekorde und die Finalbilanz dieses Zeitraums. Der laufende Zeitraum bleibt aktiv.',
     archivePlaceholder: 'Beispiel: Etappe 2025',
     archiveSaving: "Speichern...",
     archiveError: 'Fehler beim Speichern. Versuchen Sie es erneut.',
@@ -234,7 +236,7 @@ I18N.registrarIdioma('de', {
   archive: {
     title: "Archivieren",
     seasonType: "Saison",
-    seasonDescription: 'Speichern Sie aktuelle Statistiken.',
+    seasonDescription: 'Speichern Sie Ihre aktuelle Gesamtstatistik und Ihre Pokale als Saison. Die aktiven Daten bleiben erhalten.',
     seasonPlaceholder: 'Beispiel: Saison 2026',
     saving: "Speichern...",
     saveError: 'Fehler beim Speichern. Versuchen Sie es erneut.',

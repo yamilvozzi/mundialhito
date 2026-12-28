@@ -1321,7 +1321,7 @@ body {
 /* ── DIVIDER ── */
 .divider { height: 1px; background: var(--border-soft); margin: 14px 0; }
 
-/* ── HISTORIAL RECIENTE ── */
+/* ── HISTORIAL DE PARTIDOS ── */
 .historial {
   max-height: 400px;
   overflow-y: auto;
@@ -1381,6 +1381,13 @@ body {
 }
 .btn-footer:hover { border-color: var(--text); color: var(--text); }
 .btn-footer.danger:hover { border-color: var(--red); color: var(--red); }
+.btn-footer.btn-historial-mas {
+  margin: 2px auto 0;
+  min-height: 24px;
+  padding: 4px 14px;
+  overflow-anchor: none;
+}
+.btn-historial-mas[hidden] { display: none; }
 
 /* ── HISTORIAL SCREEN ── */
 #historialScreen { display: none; }
@@ -1729,6 +1736,7 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+.racha-resultados .racha-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .racha-stat {
   text-align: center;
@@ -1747,6 +1755,8 @@ body {
 .racha-num.pos { color: var(--green); }
 .racha-num.neg { color: var(--red); }
 .racha-num.neu { color: var(--cyan); }
+.racha-resultados .racha-num { font-size: clamp(1rem, 5vw, 2rem); white-space: nowrap; }
+.racha-resultados .racha-num.empate { color: var(--yellow); }
 .racha-label {
   font-size: 0.52rem;
   font-weight: 600;
@@ -1756,6 +1766,7 @@ body {
   margin-top: 5px;
   line-height: 1.3;
 }
+.racha-resultados .racha-label { color: var(--text); overflow-wrap: anywhere; }
 
 /* Badge de récord igualado/superado */
 .racha-badge {
@@ -1783,6 +1794,7 @@ body {
 @media (min-width: 900px) {
   .racha-block { padding: 18px 22px; margin-bottom: 12px; }
   .racha-num { font-size: 2.4rem; }
+  .racha-resultados .racha-num { font-size: 2.4rem; }
   .racha-label { font-size: 0.54rem; }
   .racha-block-title { font-size: 0.62rem; }
 }
@@ -2267,7 +2279,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
         </button>
         <div>
           <div class="hist-screen-title" data-i18n="activity.title">Actividad</div>
-          <div class="hist-screen-sub" data-i18n="activity.subtitle">Plan e historial recientes</div>
+          <div class="hist-screen-sub" data-i18n="activity.subtitle">Plan e historial de partidos</div>
         </div>
       </div>
     </div>
@@ -2289,8 +2301,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     </div>
 
     <div class="result-section" style="margin-top:14px;">
-      <div class="section-label" data-i18n="plan.recentHistory">Historial reciente</div>
-      <div class="historial" id="historialMob"></div>
+      <div class="section-label" data-i18n="plan.matchHistory">Historial de partidos</div>
+      <div class="historial" id="historialMob">
+        <div id="historialItemsMob"></div>
+        <button type="button" class="btn-footer btn-historial-mas" id="historialMasMob" aria-controls="historialItemsMob" data-i18n="plan.showMore" hidden></button>
+      </div>
     </div>
   </div>
 
@@ -2345,7 +2360,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
       <div class="hist-screen-header" style="margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border-soft);">
         <div>
           <div class="hist-screen-title" data-i18n="activity.title">Actividad</div>
-          <div class="hist-screen-sub" data-i18n="activity.subtitle">Plan e historial recientes</div>
+          <div class="hist-screen-sub" data-i18n="activity.subtitle">Plan e historial de partidos</div>
         </div>
       </div>
       <div class="actividad-panels">
@@ -2367,8 +2382,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
         </div>
 
         <div class="result-section">
-          <div class="section-label" data-i18n="plan.recentHistory">Historial reciente</div>
-          <div class="historial" id="historialDt"></div>
+          <div class="section-label" data-i18n="plan.matchHistory">Historial de partidos</div>
+          <div class="historial" id="historialDt">
+            <div id="historialItemsDt"></div>
+            <button type="button" class="btn-footer btn-historial-mas" id="historialMasDt" aria-controls="historialItemsDt" data-i18n="plan.showMore" hidden></button>
+          </div>
         </div>
       </div><!-- fin actividad-panels -->
 
@@ -2993,20 +3011,7 @@ function defaultState() {
   };
 }
 
-// ── RESET PARCIAL: solo datos deportivos de la pantalla principal ──
-// A diferencia de defaultState() (usado al crear cuenta nueva o cerrar
-// sesión), este reset NO toca:
-//  - state.historial      (Actividad → "Historial reciente"; también es la
-//                           fuente de datos de Rachas vía rachaResetIndex)
-//  - state.contadorRenov  (Actividad → "Plan de 10 partidos")
-//  - los campos de Rachas (rachaWinsActual/Max, rachaLossActual/Max,
-//    copaCampañaActual, copaMejorCampaña, copaPeorCampaña, finalesJugadas,
-//    finalesGanadas, finalesPerdidas, rachaResetIndex)
-//  - las preferencias de Configuración (nombrePerfil, nacionalidad, idioma,
-//    celebracionesActivas, sonidoActivo, volumenSonido)
-// Esas secciones tienen sus propios mecanismos de reset/archivado
-// ("Reiniciar rachas" en la pantalla Rachas, "Archivar rachas" y
-// "Archivar temporada") — no deben dispararse desde "Reiniciar todo".
+// El período de estadísticas es independiente del historial y del corte de rachas.
 function reiniciarEstadisticasPrincipales() {
   state.fase = 'FG';
   state.fgResultados = [];
@@ -3157,7 +3162,7 @@ function limpiarSesion() {
   eleccionUsuario = null; pendingResult = null; monedaUsada = false;
   if (_confirmResolve) { _confirmResolve(false); _confirmResolve = null; }
   ['nombreInput','archivarNombre','loginEmail','loginPassword'].forEach(function(id) { document.getElementById(id).value = ''; });
-  ['confirmTitle','confirmBody','modalResultado','flash','historialListaMob','historialListaDt','histRachasListaMob','histRachasListaDt','rachasContenidoMob','rachasContenidoDt'].forEach(function(id) {
+  ['confirmTitle','confirmBody','modalResultado','flash','historialItemsMob','historialItemsDt','historialListaMob','historialListaDt','histRachasListaMob','histRachasListaDt','rachasContenidoMob','rachasContenidoDt'].forEach(function(id) {
     document.getElementById(id).textContent = '';
   });
   document.getElementById('flash').className = 'flash';
@@ -3371,6 +3376,8 @@ async function cargarEstado() {
     if (cargado.celebracionesActivas === undefined) cargado.celebracionesActivas = true;
     if (cargado.sonidoActivo === undefined) cargado.sonidoActivo = true;
     if (cargado.volumenSonido === undefined) cargado.volumenSonido = 70;
+    // Deshacer empieza en esta sesión, incluso si un estado antiguo trae un snapshot.
+    if (cargado.snapshot != null) delete cargado.snapshot;
     state = cargado;
     // Resolver compatibilidad antes de registrar partidos, sin guardar por leer.
     // Si el historial no es interpretable, conservar los acumuladores existentes.
@@ -3763,10 +3770,15 @@ function crearSnapshotPartido() {
 }
 
 async function deshacerUltimoPartido() {
+  if (!estadoListo() || salidaEnCurso) return;
   const snapshot = state.snapshot;
-  if (!snapshot) { flash(I18N.t('result.noUndo'), 'cyan'); return; }
+  if (!snapshot || state.historial.length !== snapshot.historialLength + 1) {
+    if (snapshot) state.snapshot = null;
+    flash(I18N.t('result.noUndo'), 'cyan');
+    return;
+  }
   Object.assign(state, snapshot.deportivo);
-  state.historial.length = snapshot.historialLength;
+  state.historial.pop();
   state.contadorRenov = snapshot.contadorRenov;
   if (snapshot.rachas) {
     Object.assign(state, snapshot.rachas);
@@ -3993,21 +4005,45 @@ function renderizar() {
   }
   renderBracket('brm-'); renderBracket('brd-');
 
-  // Historial
-  function renderHistorial(id) {
-    const hist = document.getElementById(id);
-    if (!hist) return;
-    if (!state.historial.length) {
-      hist.innerHTML = '<div style="color:var(--text-dim);font-size:0.72rem;padding:8px 0;">' + I18N.t('plan.emptyHistory') + '</div>';
-    } else {
-      hist.innerHTML = state.historial.slice().reverse().slice(0, 20).map(function(h) {
-        return '<div class="hist-item"><div class="hist-pip ' + escaparHTML(h.res) + '"></div><span>' + escaparHTML(h.texto) + '</span></div>';
-      }).join('');
-    }
-  }
-  renderHistorial('historialMob'); renderHistorial('historialDt');
+  if (pantallaActiva === 'rachas') renderizarRachas();
 }
 
+const PARTIDOS_POR_PAGINA = 20;
+
+function renderizarHistorialPartidos(desde = 0) {
+  const total = state.historial.length;
+  const hasta = Math.min(total, desde + PARTIDOS_POR_PAGINA);
+  const html = total
+    ? state.historial.slice(total - hasta, total - desde).reverse().map(function(h) {
+        return '<div class="hist-item"><div class="hist-pip ' + escaparHTML(h?.res ?? '') + '"></div><span>' + escaparHTML(h?.texto ?? '') + '</span></div>';
+      }).join('')
+    : '<div style="color:var(--text-dim);font-size:0.72rem;padding:8px 0;" data-i18n="plan.emptyHistory">' + I18N.t('plan.emptyHistory') + '</div>';
+
+  ['Mob', 'Dt'].forEach(function(sufijo) {
+    const items = document.getElementById('historialItems' + sufijo);
+    if (desde) {
+      // Conservar las filas visibles y su posición de desplazamiento.
+      items.insertAdjacentHTML('beforeend', html);
+    } else {
+      items.innerHTML = html;
+    }
+    document.getElementById('historialMas' + sufijo).hidden = hasta >= total;
+  });
+}
+
+function verMasPartidos(event) {
+  const boton = event.currentTarget;
+  if (boton.hidden) return;
+  const items = document.getElementById(boton.getAttribute('aria-controls'));
+  const visibles = items.childElementCount;
+  const teniaFoco = document.activeElement === boton;
+  renderizarHistorialPartidos(visibles);
+  const primeroNuevo = items.children[visibles];
+  if (teniaFoco && primeroNuevo) {
+    primeroNuevo.tabIndex = -1;
+    primeroNuevo.focus({ preventScroll: true });
+  }
+}
 
 // ── RACHAS RENDERIZAR ─────────────────────────────────
 
@@ -4089,9 +4125,37 @@ function calcRachas() {
   return { rwa, rwm, rla, rlm, cca, cmej, cpeo, fj, fg, fp };
 }
 
+function buildPorcentajesHTML() {
+  const total = state.totalJugados;
+  const formato = new Intl.NumberFormat(I18N.getLocale(), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  });
+  const resultados = [
+    ['pos', state.totalGanados, 'stats.won'],
+    ['empate', state.totalEmpatados, 'stats.drawn'],
+    ['neg', state.totalPerdidos, 'stats.lost']
+  ];
+  const celdas = resultados.map(function([clase, cantidad, etiqueta]) {
+    const porcentaje = total > 0 ? formato.format((cantidad || 0) / total * 100) + '%' : '0%';
+    return '<div class="racha-stat">' +
+      '<div class="racha-num ' + clase + '">' + porcentaje + '</div>' +
+      '<div class="racha-label">' + I18N.t(etiqueta) + '</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="racha-block racha-resultados">' +
+    '<div class="racha-block-title">' +
+      '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2 10 10 2"/><circle cx="3" cy="3" r="1.3"/><circle cx="9" cy="9" r="1.3"/></svg>' +
+      I18N.t('rachas.resultPercentages') +
+    '</div>' +
+    '<div class="racha-row">' + celdas + '</div>' +
+  '</div>';
+}
+
 function buildRachasHTML() {
+  const porcentajes = buildPorcentajesHTML();
   if (!state.historial || state.historial.length === 0) {
-    return '<div class="rachas-empty">' + I18N.t('rachas.empty') + '</div>';
+    return porcentajes + '<div class="rachas-empty">' + I18N.t('rachas.empty') + '</div>';
   }
 
   const { rwa, rwm, rla, rlm, cca, cmej, cpeo, fj, fg, fp } = calcRachas();
@@ -4184,13 +4248,13 @@ function buildRachasHTML() {
   // Footer acciones de rachas — solo Reiniciar (Archivar va por el sidebar)
   const footer =
     '<div style="display:flex;gap:7px;margin-top:6px;padding-top:14px;border-top:1px solid var(--border-soft);">' +
-      '<button class="btn-footer" style="flex:1;" onclick="reiniciarRachas()">' +
+      '<button class="btn-footer danger" style="flex:1;" onclick="reiniciarRachas()">' +
         '<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M9.5 5.5A4 4 0 1 1 7.7 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><polyline points="7.4,1 7.7,2 6.6,2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
         I18N.t('rachas.resetButton') +
       '</button>' +
     '</div>';
 
-  return html + footer;
+  return porcentajes + html + footer;
 }
 
 function renderizarRachas() {
@@ -4262,6 +4326,7 @@ function irAApp() {
 function irAActividad() {
   if (!activarPantalla('actividad')) return;
   renderizar();
+  renderizarHistorialPartidos();
 }
 
 async function irAHistorial() {
@@ -4517,6 +4582,25 @@ I18N.onLocaleChange(function() {
   if (document.getElementById('archivarOverlay').classList.contains('show')) _actualizarModalArchivar();
 });
 
+async function reiniciarTorneo() {
+  const ok = await confirmar(I18N.t('result.resetTournamentConfirmTitle'), I18N.t('result.resetTournamentConfirmBody'), false);
+  if (!ok) return;
+  state.snapshot = null;
+  state.fase = 'FG';
+  state.fgResultados = [];
+  state.eliminatoriasDone = [];
+  renderizar();
+  if (await guardar()) flash(I18N.t('result.resetTournamentSuccess'), 'yellow');
+}
+
+async function reiniciarTodo() {
+  const ok = await confirmar(I18N.t('result.resetAllConfirmTitle'), I18N.t('result.resetAllConfirmBody'));
+  if (!ok) return;
+  reiniciarEstadisticasPrincipales();
+  renderizar();
+  if (await guardar()) flash(I18N.t('result.resetAllSuccess'), 'red');
+}
+
 document.addEventListener('DOMContentLoaded', function() {
 
   // Mobile panel
@@ -4538,34 +4622,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
-  // Mobile actions
   document.getElementById('btnUndoMob').addEventListener('click', deshacerUltimoPartido);
   document.getElementById('btnRenovarMob').addEventListener('click', renovarPlan);
-  document.getElementById('btnReiniciarMob').addEventListener('click', async function() {
-    const ok = await confirmar(I18N.t('result.resetTournamentConfirmTitle'), I18N.t('result.resetTournamentConfirmBody'), false);
-    if (!ok) return;
-    state.snapshot = null; state.fase = 'FG'; state.fgResultados = []; state.eliminatoriasDone = [];
-    renderizar(); if (await guardar()) flash(I18N.t('result.resetTournamentSuccess'), 'yellow');
-  });
-  document.getElementById('btnResetStatsMob').addEventListener('click', async function() {
-    const ok = await confirmar(I18N.t('result.resetAllConfirmTitle'), I18N.t('result.resetAllConfirmBody'));
-    if (!ok) return;
-    reiniciarEstadisticasPrincipales(); renderizar(); if (await guardar()) flash(I18N.t('result.resetAllSuccess'), 'red');
-  });
-
-  // Desktop actions
   document.getElementById('btnUndoDt').addEventListener('click', deshacerUltimoPartido);
   document.getElementById('btnRenovarDt').addEventListener('click', renovarPlan);
-  document.getElementById('btnReiniciarDt').addEventListener('click', async function() {
-    const ok = await confirmar(I18N.t('result.resetTournamentConfirmTitle'), I18N.t('result.resetTournamentConfirmBody'), false);
-    if (!ok) return;
-    state.snapshot = null; state.fase = 'FG'; state.fgResultados = []; state.eliminatoriasDone = [];
-    renderizar(); if (await guardar()) flash(I18N.t('result.resetTournamentSuccess'), 'yellow');
-  });
-  document.getElementById('btnResetStatsDt').addEventListener('click', async function() {
-    const ok = await confirmar(I18N.t('result.resetAllConfirmTitle'), I18N.t('result.resetAllConfirmBody'));
-    if (!ok) return;
-    reiniciarEstadisticasPrincipales(); renderizar(); if (await guardar()) flash(I18N.t('result.resetAllSuccess'), 'red');
+  ['Mob', 'Dt'].forEach(function(sufijo) {
+    document.getElementById('btnReiniciar' + sufijo).addEventListener('click', reiniciarTorneo);
+    document.getElementById('btnResetStats' + sufijo).addEventListener('click', reiniciarTodo);
+    document.getElementById('historialMas' + sufijo).addEventListener('click', verMasPartidos);
   });
 
   // Archivar modal unificado

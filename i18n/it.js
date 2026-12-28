@@ -89,7 +89,7 @@ I18N.registrarIdioma('it', {
   },
   activity: {
     title: 'Attività',
-    subtitle: "Piano e cronologia recenti"
+    subtitle: 'Piano e cronologia delle partite'
   },
   copas: {
     trophiesWon: 'Coppe vinte',
@@ -137,23 +137,24 @@ I18N.registrarIdioma('it', {
     advancedTo: "Passaggio a {{phase}}",
     eliminated: "Eliminazione: {{phase}}. Si torna all’inizio.",
     champion: 'CAMPIONE! Coppa #{{n}} conquistata.',
-    noUndo: 'Non c\'è movimento da annullare.',
+    noUndo: 'Non ci sono partite da annullare.',
     undoSuccess: 'Ultima partita annullata.',
     groupDrawPenalty: '≈ Pareggio (rigori) · P{{match}}/3',
     groupMatchWin: '✓ Vittoria · P{{match}}/3',
     groupMatchLoss: '✗ Sconfitta · P{{match}}/3',
     resetTournamentConfirmTitle: 'Ricomincia il torneo',
-    resetTournamentConfirmBody: 'Inizi un nuovo torneo. Le tue statistiche e le tue coppe vengono preservate.',
+    resetTournamentConfirmBody: 'Il torneo in corso verrà azzerato. Le statistiche generali, le coppe, le serie e la cronologia delle partite verranno conservate.',
     resetTournamentSuccess: 'Torneo ricominciato.',
     resetAllConfirmTitle: 'Ricomincia tutto',
-    resetAllConfirmBody: 'Azzera le tue statistiche, le coppe e il torneo in corso. Le serie, la cronologia e il piano della partita vengono preservati. Questa azione non può essere annullata.',
-    resetAllSuccess: 'Reset delle statistiche del torneo.'
+    resetAllConfirmBody: 'Il torneo in corso, le statistiche generali e le coppe verranno azzerati. Le serie, il piano, la cronologia delle partite, gli archivi e le preferenze verranno conservati. Questa azione è irreversibile.',
+    resetAllSuccess: 'Statistiche generali, coppe e torneo azzerati.'
   },
   plan: {
     title: 'Piano di 10 partite',
     matchNumber: 'Completati',
     renew: 'Rinnovare',
-    recentHistory: "Cronologia recente",
+    matchHistory: 'Cronologia delle partite',
+    showMore: 'Mostra altro',
     emptyHistory: 'Nessuna partita ancora registrata.',
     renewed: 'Piano rinnovato: 0 di 10 completati',
     nextMatch: 'Prossima partita: {{number}}'
@@ -178,6 +179,7 @@ I18N.registrarIdioma('it', {
     title: "Serie",
     subtitle: "Record personali",
     empty: 'Non ci sono ancora partite registrate.<br>Gioca la tua prima partita per iniziare a vedere le tue serie consecutive.',
+    resultPercentages: 'Percentuali dei risultati',
     winStreak: 'Vittorie consecutive',
     lossStreak: "Sconfitte consecutive",
     historicRecord: "Record storico",
@@ -191,10 +193,10 @@ I18N.registrarIdioma('it', {
     lost: 'Perse',
     resetButton: 'Riavvia le serie',
     resetConfirmTitle: 'Riavvia le serie',
-    resetConfirmBody: 'Tutte le serie tornano a zero. La cronologia e le statistiche vengono preservate.',
+    resetConfirmBody: 'Le serie, i percorsi verso la coppa e i bilanci delle finali verranno azzerati. Le statistiche generali e la cronologia delle partite verranno conservate.',
     resetSuccess: 'Serie ricominciate. Nuovo ciclo da ora in poi.',
     archiveType: "Serie",
-    archiveDescription: 'Salva lo stato attuale delle tue serie.',
+    archiveDescription: 'Salva i record delle serie e le statistiche delle finali di questo periodo. Il periodo in corso rimane attivo.',
     archivePlaceholder: 'Esempio: Fase 2025',
     archiveSaving: "Salvataggio...",
     archiveError: 'Errore durante il salvataggio. Riprova.',
@@ -234,7 +236,7 @@ I18N.registrarIdioma('it', {
   archive: {
     title: "Archivia",
     seasonType: 'Stagione',
-    seasonDescription: 'Salva le statistiche attuali.',
+    seasonDescription: 'Salva le statistiche generali e le coppe attuali come stagione. I dati attivi verranno conservati.',
     seasonPlaceholder: 'Esempio: stagione 2026',
     saving: "Salvataggio...",
     saveError: 'Errore durante il salvataggio. Riprova.',

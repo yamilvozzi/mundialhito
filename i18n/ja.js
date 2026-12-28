@@ -89,7 +89,7 @@ I18N.registrarIdioma('ja', {
   },
   activity: {
     title: '活動',
-    subtitle: '最近の計画と経緯'
+    subtitle: '試合プランと履歴'
   },
   copas: {
     trophiesWon: '優勝カップ数',
@@ -137,23 +137,24 @@ I18N.registrarIdioma('ja', {
     advancedTo: '{{phase}} に移動しました',
     eliminated: "{{phase}}で敗退。最初に戻ります。",
     champion: 'チャンピオン！カップ #{{n}} を制覇しました。',
-    noUndo: '元に戻す動作はありません。',
+    noUndo: '取り消せる試合はありません。',
     undoSuccess: '最後のゲームが取り消されました。',
     groupDrawPenalty: "≈ 引き分け (PK戦) · P{{match}}/3",
     groupMatchWin: '✓ 勝利 · P{{match}}/3',
     groupMatchLoss: '✗ 敗北 · P{{match}}/3',
     resetTournamentConfirmTitle: 'トーナメントをリセット',
-    resetTournamentConfirmBody: '新しいトーナメントを開始します。あなたの統計とカップは保存されます。',
+    resetTournamentConfirmBody: '進行中のトーナメントをリセットします。通算成績、カップ、連続記録、試合履歴は保持されます。',
     resetTournamentSuccess: 'トーナメントをリセットしました。',
     resetAllConfirmTitle: 'すべてを再起動します',
-    resetAllConfirmBody: '統計、カップ、現在のトーナメントをリセットします。記録、履歴、試合計画は保存されます。この操作は元に戻すことができません。',
-    resetAllSuccess: 'トーナメント統計がリセットされました。'
+    resetAllConfirmBody: '進行中のトーナメント、通算成績、カップをリセットします。連続記録、試合プラン、試合履歴、アーカイブ、設定は保持されます。この操作は取り消せません。',
+    resetAllSuccess: '通算成績、カップ、トーナメントをリセットしました。'
   },
   plan: {
     title: '10マッチプラン',
     matchNumber: '完了',
     renew: '更新する',
-    recentHistory: '最近の履歴',
+    matchHistory: '試合履歴',
+    showMore: 'もっと見る',
     emptyHistory: '試合はまだ登録されていません。',
     renewed: 'プラン更新：10試合中0試合完了',
     nextMatch: '次の試合：{{number}}'
@@ -178,6 +179,7 @@ I18N.registrarIdioma('ja', {
     title: "連続記録",
     subtitle: '個人記録',
     empty: 'まだ登録されている試合はありません。<br>最初の試合をプレイして、連続記録を確認してください。',
+    resultPercentages: '試合結果の割合',
     winStreak: '連勝',
     lossStreak: '連敗',
     historicRecord: '歴史的記録',
@@ -191,10 +193,10 @@ I18N.registrarIdioma('ja', {
     lost: '敗戦',
     resetButton: '連続記録をリセット',
     resetConfirmTitle: '連続記録をリセット',
-    resetConfirmBody: 'すべての連続記録がゼロに戻ります。履歴と統計は保存されます。',
+    resetConfirmBody: '連続記録、カップ獲得までの成績、決勝の記録をリセットします。通算成績と試合履歴は保持されます。',
     resetSuccess: '連続記録をリセットしました。新しい期間が始まります。',
     archiveType: "連続記録",
-    archiveDescription: '連続記録の現在のステータスを保存します。',
+    archiveDescription: 'この期間の連続記録と決勝の成績を保存します。現在の記録期間は継続します。',
     archivePlaceholder: '例：ステージ2025',
     archiveSaving: '保存中...',
     archiveError: '保存中にエラーが発生しました。もう一度やり直してください。',
@@ -234,7 +236,7 @@ I18N.registrarIdioma('ja', {
   archive: {
     title: "アーカイブ",
     seasonType: "シーズン",
-    seasonDescription: '現在の統計を保存します。',
+    seasonDescription: '現在の通算成績とカップをシーズンとして保存します。現在のデータは保持されます。',
     seasonPlaceholder: '例: シーズン 2026',
     saving: '保存中...',
     saveError: '保存中にエラーが発生しました。もう一度やり直してください。',

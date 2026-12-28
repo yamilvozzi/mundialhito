@@ -89,7 +89,7 @@ I18N.registrarIdioma('ca', {
   },
   activity: {
     title: 'Activitat',
-    subtitle: 'Pla i historial recents'
+    subtitle: 'Pla i historial de partits'
   },
   copas: {
     trophiesWon: 'Copes guanyades',
@@ -137,23 +137,24 @@ I18N.registrarIdioma('ca', {
     advancedTo: 'Vas passar a {{phase}}',
     eliminated: 'Eliminat a {{phase}}. Torneu a l\'inici.',
     champion: 'CAMPIÓ! Copa #{{n}} conquerida.',
-    noUndo: 'No hi ha moviment per desfer.',
+    noUndo: 'No hi ha cap partit disponible per desfer.',
     undoSuccess: 'Últim partit desfet.',
     groupDrawPenalty: '≈ Empat (penals) · P{{match}}/3',
     groupMatchWin: '✓ Victòria · P{{match}}/3',
     groupMatchLoss: '✗ Derrota · P{{match}}/3',
     resetTournamentConfirmTitle: 'Reiniciar torneig',
-    resetTournamentConfirmBody: 'Començaràs un torneig nou. Les teves estadístiques i copes es conserven.',
+    resetTournamentConfirmBody: 'Es reinicia el torneig en curs. Es conserven les estadístiques generals, les copes, les ratxes i l’historial de partits.',
     resetTournamentSuccess: 'Torneig reiniciat.',
     resetAllConfirmTitle: 'Reiniciar-ho tot',
-    resetAllConfirmBody: 'Reinicia les estadístiques, les copes i el torneig actual. Les ratxes, l\'historial i el pla de partits es conserven. Aquesta acció no es pot desfer.',
-    resetAllSuccess: 'Estadístiques del torneig reiniciades.'
+    resetAllConfirmBody: 'Es reinicien el torneig en curs, les estadístiques generals i les copes. Es conserven les ratxes, el pla, l’historial de partits, els arxius i les preferències. Aquesta acció no es pot desfer.',
+    resetAllSuccess: 'Estadístiques generals, copes i torneig reiniciats.'
   },
   plan: {
     title: 'Pla de 10 partits',
     matchNumber: 'Completats',
     renew: 'Renovar',
-    recentHistory: 'Historial recent',
+    matchHistory: 'Historial de partits',
+    showMore: 'Mostra’n més',
     emptyHistory: 'Sense partits registrats encara.',
     renewed: 'Pla renovat: 0 de 10 completats',
     nextMatch: 'Proper partit: {{number}}'
@@ -178,6 +179,7 @@ I18N.registrarIdioma('ca', {
     title: 'Ratxes',
     subtitle: 'Rècords personals',
     empty: 'Encara no hi ha partits registrats.<br>Juga el teu primer partit per començar a veure les teves ratxes.',
+    resultPercentages: 'Percentatges de resultats',
     winStreak: 'Victòries consecutives',
     lossStreak: 'Derrotes consecutives',
     historicRecord: 'Rècord històric',
@@ -191,10 +193,10 @@ I18N.registrarIdioma('ca', {
     lost: 'Perdudes',
     resetButton: 'Reiniciar ratxes',
     resetConfirmTitle: 'Reiniciar ratxes',
-    resetConfirmBody: 'Totes les ratxes tornen a zero. L\'historial i les estadístiques es conserven.',
+    resetConfirmBody: 'Es posen a zero les ratxes, les campanyes de copa i els registres de finals. Es conserven les estadístiques generals i l’historial de partits.',
     resetSuccess: 'Ratxes reiniciades. Nou cicle des d\'ara.',
     archiveType: 'Ratxes',
-    archiveDescription: 'Deseu l\'estat actual de les ratxes.',
+    archiveDescription: 'Desa els rècords de ratxes i les estadístiques de finals d’aquest període. El període actual continua actiu.',
     archivePlaceholder: 'Ex: Etapa 2025',
     archiveSaving: 'Desant...',
     archiveError: 'Error en desar. Torna a intentar.',
@@ -234,7 +236,7 @@ I18N.registrarIdioma('ca', {
   archive: {
     title: 'Arxivar',
     seasonType: 'Temporada',
-    seasonDescription: 'Deseu les estadístiques actuals.',
+    seasonDescription: 'Desa les estadístiques generals i les copes actuals com a temporada. Les dades actives es conserven.',
     seasonPlaceholder: 'Ex: Temporada 2026',
     saving: 'Desant...',
     saveError: 'Error en desar. Torna a intentar.',

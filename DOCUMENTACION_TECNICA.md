@@ -27,9 +27,9 @@ menos de siete partidos. Es un comportamiento deliberado.
 | Pantalla | Contenido |
 | --- | --- |
 | Mundialhito | Totales, torneo actual, registrar resultado, Deshacer y copas |
-| Actividad | Últimos 20 partidos visibles y plan de 10 |
+| Actividad | Historial de partidos en tandas de 20 y plan de 10 |
 | Historial | Fotografías de estadísticas de temporadas |
-| Rachas | Rachas, intervalos entre copas, campaña y finales del período |
+| Rachas | Porcentajes de resultados, rachas, intervalos entre copas, campaña y finales del período |
 | Historial de Rachas | Fotografías de récords y finales archivados |
 | Configuración | Nombre, nacionalidad, idioma, celebración, sonido y volumen |
 
@@ -145,12 +145,14 @@ octavos y cuartos, no referencias documentales. `FINAL` solo se traduce visualme
 `res` win/loss y los posteriores con `res` draw. `reconstruirRachasDesdeHistorial`
 parte de `rachaResetIndex`. Si encuentra una entrada contradictoria, desconocida o
 un corte inválido, conserva los acumuladores existentes; no adivina una reconstrucción
-parcial. Las fotografías archivadas nunca se recalculan. El historial completo se
-conserva aunque Actividad solo muestre los últimos 20.
+parcial. Las fotografías archivadas nunca se recalculan. Actividad muestra los
+últimos 20 partidos y agrega otros 20 por pulsación hasta mostrar el historial
+completo. Los porcentajes se calculan con las estadísticas generales activas.
 
 `crearSnapshotPartido` conserva únicamente los datos deportivos anteriores, longitud
 del historial, plan y métricas necesarias. No anida snapshots ni copia el historial
 completo. Permite deshacer **un partido en la sesión actual** y no se persiste.
+Para quitar el partido, comprueba que el historial haya crecido en una sola entrada.
 El botón puede seguir visible tras recargar; informa que no hay nada que deshacer.
 Preferencias posteriores se conservan. Un reinicio posterior de rachas también se
 conserva, ajustando el corte si se quita el último partido. La renovación manual
@@ -224,7 +226,7 @@ Las políticas de autoplay pueden bloquear sonido sin impedir registrar la copa.
 
 ## Idiomas
 
-Diez diccionarios: es, ca, en, fr, pt, it, de, zh, ja y ko; **195 claves** por idioma
+Diez diccionarios: es, ca, en, fr, pt, it, de, zh, ja y ko; **198 claves** por idioma
 y plantilla. Español es la base. Una clave ausente cae a español; si tampoco existe,
 se devuelve la propia clave. Un código de idioma desconocido cae a español.
 `{{parametro}}` se interpola como texto literal, incluso valores con símbolos `$`.
@@ -244,8 +246,8 @@ persistido queda fuera de estas traducciones por compatibilidad.
 ## Pruebas y mantenimiento
 
 [tests/README.md](tests/README.md) contiene instalación con `npm ci`, Chromium,
-comandos, fixtures y guía para agregar pruebas. `npm test` ejecuta 59 tests de lógica
-y 11 suites de navegador. Se conservan por su valor permanente. El runner no necesita
+comandos, fixtures y guía para agregar pruebas. `npm test` ejecuta las pruebas de
+lógica y de navegador. Se conservan por su valor permanente. El runner no necesita
 rutas locales particulares ni credenciales; puede usar Chromium descargado o uno
 indicado por variable de entorno.
 
