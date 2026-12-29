@@ -4091,6 +4091,31 @@ async function procesarResultado(resultadoCompetitivo, fueEmpate) {
 }
 
 // ── RENDERIZAR ────────────────────────────────────────
+function fechaCalendarioValida(valor) {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+  const fecha = new Date(valor);
+  return Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 10) === valor;
+}
+
+function leerSaldoHistoricoInicial(saldo, historial) {
+  if (!saldo || typeof saldo !== 'object' || Array.isArray(saldo)) return null;
+  const { desde, hasta, jugados, ganados, empatados, perdidos } = saldo;
+  if (!fechaCalendarioValida(desde) || !fechaCalendarioValida(hasta) || desde > hasta ||
+      ![jugados, ganados, empatados, perdidos].every(esContadorValido) ||
+      jugados !== ganados + empatados + perdidos) return null;
+
+  // El saldo es anterior a todo el historial individual. Una fecha ambigua o
+  // anterior al corte impide sumarlo, aunque el resultado del partido sea legible.
+  const posterior = historial.every(registro => {
+    const partes = typeof registro?.texto === 'string' && registro.texto.match(/^(\d{2})\/(\d{2})\/(\d{2}) · /);
+    if (!partes) return false;
+    const [, dia, mes, anio] = partes;
+    const fecha = `20${anio}-${mes}-${dia}`;
+    return fecha > hasta && fechaCalendarioValida(fecha);
+  });
+  return posterior ? { totalJugados: jugados, totalGanados: ganados, totalEmpatados: empatados, totalPerdidos: perdidos } : null;
+}
+
 function calcularEstadisticasHistoricas(datos) {
   const totales = { totalJugados: 0, totalGanados: 0, totalEmpatados: 0, totalPerdidos: 0 };
   const campos = { win: 'totalGanados', draw: 'totalEmpatados', loss: 'totalPerdidos' };
@@ -4106,6 +4131,13 @@ function calcularEstadisticasHistoricas(datos) {
   const incompleto = totales.totalJugados !== longitud ||
     Object.keys(totales).some(campo => esContadorValido(datos[campo]) && datos[campo] > totales[campo]) ||
     [datos.rachaResetIndex, datos.rachasReales?.hasta].some(corte => esContadorValido(corte) && corte > longitud);
+
+  if (datos.saldoHistoricoInicial == null) return { ...totales, incompleto };
+  const saldo = leerSaldoHistoricoInicial(datos.saldoHistoricoInicial, datos.historial);
+  if (!saldo || !esContadorValido(totales.totalJugados + saldo.totalJugados)) {
+    return { ...totales, incompleto: true };
+  }
+  for (const campo of Object.keys(totales)) totales[campo] += saldo[campo];
   return { ...totales, incompleto };
 }
 

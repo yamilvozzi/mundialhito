@@ -8,10 +8,10 @@ const historicalState = require('./fixtures/historical-state.cjs');
 const root = path.join(__dirname, '..');
 const origin = 'http://mundialhito.test';
 
-function stateWithHistory(count) {
+function stateWithHistory(count, year = 2020) {
   const state = historicalState();
   state.historial = Array.from({ length: count }, (_, i) => {
-    const date = new Date(Date.UTC(2020, 0, i + 1)).toISOString().slice(2, 10).split('-').reverse().join('/');
+    const date = new Date(Date.UTC(year, 0, i + 1)).toISOString().slice(2, 10).split('-').reverse().join('/');
     return { res: 'win', draw: false, texto: date + ' · FG · P1 — Victoria' };
   });
   state.rachaResetIndex = count;
@@ -229,10 +229,12 @@ async function testLayout(browser, width) {
     }
 
     // Un historial realista con un corte previo no aporta partidos a los totales activos.
-    stored = stateWithHistory(90);
+    const balance = { desde: '2023-01-01', hasta: '2025-12-31', jugados: 7, ganados: 4, empatados: 2, perdidos: 1 };
+    stored = { ...stateWithHistory(90, 2026), saldoHistoricoInicial: structuredClone(balance) };
     const oldMatches = structuredClone(stored.historial);
     const preferences = { nombrePerfil: 'Perfil de prueba', nacionalidad: 'AR', volumenSonido: 100 };
     const keptPreferences = () => Object.fromEntries(Object.keys(preferences).map(key => [key, stored[key]]));
+    await page.clock.setFixedTime(new Date('2026-12-28T12:00:00Z'));
     await page.reload();
     await app.waitFor({ state: 'visible' });
 
@@ -297,9 +299,9 @@ async function testLayout(browser, width) {
     await go('app');
     assert.deepEqual(await statsValues(), ['3', '1', '1', '1']);
     await historical.check();
-    assert.deepEqual(await statsValues(), ['93', '91', '1', '1']);
+    assert.deepEqual(await statsValues(), ['100', '95', '3', '2']);
     await format.click();
-    assert.deepEqual(await statsValues(), ['93', '97,8%', '1,1%', '1,1%']);
+    assert.deepEqual(await statsValues(), ['100', '95,0%', '3,0%', '2,0%']);
     await reset(page.locator('#btnReiniciar' + suffix), /historial de partidos/, false);
     assert.equal(stored.fase, 'FG');
     assert.deepEqual(stored.historial, activeHistory);
@@ -315,20 +317,21 @@ async function testLayout(browser, width) {
 
     await go('app');
     assert.equal(await historical.isChecked(), true);
-    assert.deepEqual(await statsValues(), ['93', '97,8%', '1,1%', '1,1%']);
+    assert.deepEqual(await statsValues(), ['100', '95,0%', '3,0%', '2,0%']);
     await addResult('win');
     assert.equal(stored.rachaWinsActual, 1);
     assert.equal(stored.copaCampañaActual, 1);
     const beforeResetAll = structuredClone(stored.historial);
     await reset(page.locator('#btnResetStats' + suffix), /historial de partidos/, true);
-    assert.deepEqual(await statsValues(), ['94', '97,9%', '1,1%', '1,1%']);
+    assert.deepEqual(await statsValues(), ['101', '95,0%', '3,0%', '2,0%']);
     await current.check();
     assert.deepEqual(await statsValues(), ['0', ...zeros]);
     await historical.check();
     await format.click();
-    assert.deepEqual(await statsValues(), ['94', '92', '1', '1']);
+    assert.deepEqual(await statsValues(), ['101', '96', '3', '2']);
     assert.deepEqual(leagueStats(), [0, 0, 0, 0, 0]);
     assert.deepEqual(stored.historial, beforeResetAll);
+    assert.deepEqual(stored.saldoHistoricoInicial, balance);
     assert.equal(stored.rachaWinsActual, 1);
     assert.equal(stored.contadorRenov, 5);
     assert.deepEqual(keptPreferences(), preferences);
@@ -343,21 +346,22 @@ async function testLayout(browser, width) {
     // Tras el reinicio, Deshacer revierte solo lo que se acaba de registrar.
     await go('app');
     await addResult('loss');
-    assert.deepEqual(await statsValues(), ['95', '92', '1', '2']);
+    assert.deepEqual(await statsValues(), ['102', '96', '3', '3']);
     await go('rachas');
     assert.deepEqual(await percentages.allTextContents(), ['0,0%', '0,0%', '100,0%']);
     await go('app');
     await undo();
     await saved();
-    assert.deepEqual(await statsValues(), ['94', '92', '1', '1']);
+    assert.deepEqual(await statsValues(), ['101', '96', '3', '2']);
     assert.deepEqual(stored.historial, beforeResetAll);
     assert.deepEqual(leagueStats(), [0, 0, 0, 0, 0]);
     assert.equal(stored.rachaWinsActual, 1);
     await addDraw();
-    assert.deepEqual(await statsValues(), ['95', '92', '2', '1']);
+    assert.deepEqual(await statsValues(), ['102', '96', '4', '2']);
     assert.deepEqual(stored.historial.slice(0, -1), beforeResetAll);
     assert.deepEqual(leagueStats(), [1, 0, 1, 0, 0]);
     assert.equal(Object.hasOwn(stored, 'snapshot'), false);
+    assert.deepEqual(stored.saldoHistoricoInicial, balance);
 
     await go('config');
     await page.locator('#configIdioma' + suffix).selectOption('en');
@@ -368,6 +372,8 @@ async function testLayout(browser, width) {
     assert.deepEqual(await statsValues(), ['1', '0', '1', '0']);
     await stats.getByRole('button', { name: 'Show percentages' }).click();
     assert.deepEqual(await statsValues(), ['1', '0.0%', '100.0%', '0.0%']);
+    await historical.check();
+    assert.deepEqual(await statsValues(), ['102', '94.1%', '3.9%', '2.0%']);
     await undo();
     assert.deepEqual(leagueStats(), [1, 0, 1, 0, 0]);
     await go('rachas');
@@ -380,9 +386,22 @@ async function testLayout(browser, width) {
     assert.equal(await page.locator('#actividadScreen [data-i18n="plan.matchHistory"]:visible').textContent(), 'Match history');
     assert.equal(await history.getByRole('button', { name: 'Show more' }).isVisible(), true);
     assert.deepEqual(await rows.allTextContents(), stored.historial.slice(-20).reverse().map(match => match.texto));
+
+    // Reversión administrativa simulada sobre el JSON vigente, seguida de una recarga.
+    const beforeRemoval = structuredClone(stored);
+    const writesBeforeRemoval = writes;
+    delete stored.saldoHistoricoInicial;
+    await page.reload();
+    await app.waitFor({ state: 'visible' });
+    assert.deepEqual(await statsValues(), ['1', '0', '1', '0']);
+    await historical.check();
+    assert.deepEqual(await statsValues(), ['95', '92', '2', '1']);
+    delete beforeRemoval.saldoHistoricoInicial;
+    assert.deepEqual(stored, beforeRemoval);
+    assert.equal(writes, writesBeforeRemoval);
     assert.deepEqual(archives, savedArchives);
     assert.deepEqual(errors, []);
-    console.log('OK ' + width + 'px: historial de 0, 20, 21, 90 y 1500 partidos, desplazamiento, porcentajes, archivos, reinicios, Deshacer, idioma y recarga');
+    console.log('OK ' + width + 'px: historial de 0 a 1500 partidos, saldo inicial, archivos, reinicios, Deshacer, idioma, recarga y reversión');
   } finally {
     await page.close();
   }

@@ -5,7 +5,8 @@ const { test } = require('node:test');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const functions = ['esContadorValido', 'interpretarPartidoHistorico', 'calcularEstadisticasHistoricas'];
+const functions = ['esContadorValido', 'interpretarPartidoHistorico', 'fechaCalendarioValida',
+  'leerSaldoHistoricoInicial', 'calcularEstadisticasHistoricas'];
 const calculate = vm.runInNewContext(functions.map(name => {
   const start = html.indexOf('function ' + name + '(');
   assert.notEqual(start, -1, name);
@@ -14,6 +15,7 @@ const calculate = vm.runInNewContext(functions.map(name => {
 
 const win = { res: 'win', draw: false, texto: '03/12/26 · FG · P1 — Victoria' };
 const loss = { res: 'loss', texto: 'Semifinal — Derrota' };
+const balance = { desde: '2023-01-01', hasta: '2025-12-31', jugados: 7, ganados: 4, empatados: 2, perdidos: 1 };
 const totals = (played, won, drawn, lost, incomplete = false) => ({
   totalJugados: played, totalGanados: won, totalEmpatados: drawn, totalPerdidos: lost, incompleto: incomplete
 });
@@ -56,4 +58,40 @@ test('señala faltantes detectados por contadores o cortes sin usarlos para suma
     { rachaResetIndex: 8 }, { rachasReales: { desde: 0, hasta: 3 } }]) {
     assert.deepEqual(stats({ historial: [win, loss], ...metadata }), totals(2, 1, 0, 1, true));
   }
+});
+
+test('suma un único saldo anterior al historial sin mutar partidos, saldo ni archivos', () => {
+  const data = { historial: [win], totalJugados: 1, totalGanados: 1,
+    saldoHistoricoInicial: balance, seasons: [{ jugados: 7 }, { jugados: 7 }] };
+  const before = structuredClone(data);
+  assert.deepEqual(stats(data), totals(8, 5, 2, 1));
+  assert.deepEqual(stats(data), totals(8, 5, 2, 1));
+  assert.deepEqual(data, before);
+  assert.deepEqual(stats({ historial: [], saldoHistoricoInicial: balance }), totals(7, 4, 2, 1));
+});
+
+test('el saldo no encubre faltantes en los partidos individuales', () => {
+  assert.deepEqual(stats({ historial: [win], totalJugados: 4, totalGanados: 3,
+    saldoHistoricoInicial: balance }), totals(8, 5, 2, 1, true));
+});
+
+test('ignora el saldo si algún partido no puede acreditarse como posterior al corte', () => {
+  for (const texto of ['31/12/25 · FG · P1 — Victoria', '03/12/24 · FG · P1 — Victoria',
+    '03/12/22 · FG · P1 — Victoria', '31/02/26 · FG · P1 — Victoria', 'FG · P1 — Victoria']) {
+    assert.deepEqual(stats({ historial: [win, { ...win, texto }], saldoHistoricoInicial: balance }),
+      totals(2, 2, 0, 0, true), texto);
+  }
+  assert.deepEqual(stats({ historial: [{ ...win, texto: '01/01/26 · FG · P1 — Victoria' }],
+    saldoHistoricoInicial: balance }), totals(8, 5, 2, 1));
+});
+
+test('rechaza saldos con fechas, totales o sumas inválidas sin modificar el histórico individual', () => {
+  for (const saldo of [false, [], {}, { ...balance, desde: '2026-01-01' },
+    { ...balance, hasta: '2025-02-29' }, { ...balance, hasta: '31/12/25' },
+    { ...balance, jugados: 8 }, { ...balance, jugados: '7' }, { ...balance, jugados: 7.5 },
+    { ...balance, ganados: -1, empatados: 7 }, { ...balance, ganados: null, empatados: 6 },
+    { ...balance, jugados: Number.MAX_SAFE_INTEGER, ganados: Number.MAX_SAFE_INTEGER, empatados: 0, perdidos: 0 }]) {
+    assert.deepEqual(stats({ historial: [win], saldoHistoricoInicial: saldo }), totals(1, 1, 0, 0, true));
+  }
+  assert.deepEqual(stats({ historial: [win], saldoHistoricoInicial: null }), totals(1, 1, 0, 0));
 });

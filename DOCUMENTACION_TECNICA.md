@@ -170,9 +170,11 @@ de la cuenta y suma los resultados reales verificables, incluidos los empates po
 moneda. Los archivos y contadores actuales no se suman. El cálculo detecta registros
 incongruentes, contadores sin respaldo y cortes que exceden el historial. Los reinicios
 antiguos que borraban el historial pueden haber dejado faltantes sin evidencia suficiente
-para detectarlos. El nombre y `created_at` de una temporada no distinguen una importación
-de un archivo de la app. Incorporar importaciones requeriría identificar su origen y
-verificar que los períodos no se solapen entre sí ni con el historial de partidos.
+para detectarlos. Si `state.saldoHistoricoInicial` contiene un saldo válido anterior
+al historial individual, Histórico lo suma después de comprobar los partidos
+individuales. El nombre y `created_at` de una temporada no identifican su origen.
+El saldo se carga por separado y permanece independiente de las tarjetas archivadas.
+Ver [procedimiento de carga y reversión](docs/SALDO_HISTORICO.md).
 
 `crearSnapshotPartido` conserva únicamente los datos deportivos anteriores, longitud
 del historial, plan y métricas necesarias. No anida snapshots ni copia el historial

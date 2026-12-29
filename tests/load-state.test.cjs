@@ -100,6 +100,38 @@ function existing(c) {
   return result;
 }
 
+test('cargar y guardar conserva la clave histórica aunque sus totales requieran revisión', async () => {
+  for (const jugados of [3, '3']) {
+    const { c, fixture, writes } = app();
+    const stored = existing(c);
+    stored.saldoHistoricoInicial = { desde: '2025-01-01', hasta: '2025-12-31', jugados,
+      ganados: 2, empatados: 1, perdidos: 0, temporadasOrigen: ['archivo-de-prueba'] };
+    fixture.response = { data: [{ state: copy(stored) }], error: null };
+    assert.equal(await c.cargarEstado(), true);
+    assert.deepEqual(copy(c.state.saldoHistoricoInicial), stored.saldoHistoricoInicial);
+    assert.equal(writes.length, 0);
+    assert.equal(await c.guardar(), true);
+    assert.deepEqual(writes[0].row.state, stored);
+    assert.deepEqual(copy(c.state.historial), stored.historial);
+  }
+});
+
+test('el upsert actual permite perder una carga o deshacer una reversión desde una sesión desactualizada', async () => {
+  const session = app();
+  const original = existing(session.c);
+  const imported = { ...original, saldoHistoricoInicial: { desde: '2025-01-01', hasta: '2025-12-31',
+    jugados: 3, ganados: 2, empatados: 1, perdidos: 0 } };
+  for (const [loaded, manuallyUpdated] of [[original, imported], [imported, original]]) {
+    session.fixture.response = { data: [{ state: copy(loaded) }], error: null };
+    assert.equal(await session.c.cargarEstado(), true);
+    session.fixture.response = { data: [{ state: copy(manuallyUpdated) }], error: null };
+    assert.equal(await session.c.guardar(), true);
+    const replacement = session.writes.at(-1).row.state;
+    assert.deepEqual(replacement, loaded, 'la escritura reemplaza el JSON con el que arrancó la sesión');
+    assert.notDeepEqual(replacement, manuallyUpdated);
+  }
+});
+
 test('login o registro pendiente no reabre una sesión invalidada', async () => {
   for (const id of ['btnLogin', 'btnRegister']) {
     const { c, fixture, element, queries } = app();
