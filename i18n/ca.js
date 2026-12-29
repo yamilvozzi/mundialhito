@@ -100,7 +100,12 @@ I18N.registrarIdioma('ca', {
     played: 'Jugats',
     won: 'Guanyats',
     lost: 'Perduts',
-    drawn: 'Empatats'
+    drawn: 'Empatats',
+    periodLabel: "Període estadístic",
+    currentPeriod: "Actual",
+    historicalPeriod: "Històric",
+    showPercentages: "Mostra els percentatges",
+    showCounts: "Mostra les quantitats"
   },
   phase: {
     name: {

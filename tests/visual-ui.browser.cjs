@@ -30,7 +30,7 @@ const root = path.join(__dirname, '..');
       const baseline = await page.evaluate(() => JSON.stringify(state));
 
       const home = page.locator(width >= 900 ? '#appScreen .dt-center' : '#appScreen .app-mobile');
-      assert.deepEqual(await home.locator(':scope > .result-section > .section-label').allTextContents(),
+      assert.deepEqual((await home.locator(':scope > .result-section > .section-label').allTextContents()).map(text => text.trim()),
         ['Estadísticas generales', 'Mundialhito', 'Registrar resultado']);
       assert.equal(await home.locator('.home-section .stat-card').count(), 4);
       assert.equal(await home.locator('.home-section .fase-card').count(), 1);

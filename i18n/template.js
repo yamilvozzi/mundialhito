@@ -90,7 +90,12 @@ I18N.registrarIdioma('xx', {
       played: 'Jugados',
       won: 'Ganados',
       lost: 'Perdidos',
-      drawn: 'Empatados'
+      drawn: 'Empatados',
+      periodLabel: "Período estadístico",
+      currentPeriod: "Actual",
+      historicalPeriod: "Histórico",
+      showPercentages: "Mostrar porcentajes",
+      showCounts: "Mostrar cantidades"
   },
   phase: {
     name: {

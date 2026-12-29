@@ -54,7 +54,7 @@
   --text-sec:    #DDD9D2;
   --text-dim:    #C0BCB5;
   --text-nav:    #7A7570;
-  --divider-color: var(--text-nav);
+  --divider-color: #92918D;
   --divider-width: 1px;
 }
 
@@ -240,8 +240,8 @@ body {
   margin: 2px 0;
 }
 .login-divider::before, .login-divider::after {
-  content: ''; flex: 1; height: 1px;
-  background: var(--border);
+  content: ''; flex: 1; height: var(--divider-width);
+  background: var(--divider-color);
 }
 .login-divider span {
   font-size: 0.6rem;
@@ -426,7 +426,7 @@ body {
   height: 100%;
   width: 230px;
   background: #242424;
-  border-right: 1px solid var(--border);
+  border-right: var(--divider-width) solid var(--divider-color);
   z-index: 6001;
   transform: translateX(-100%);
   transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
@@ -573,7 +573,7 @@ body {
   transition: all 0.2s;
 }
 .archivar-btn-cancel:hover { border-color: var(--text-sec); color: var(--text-sec); }
-#btnArchivarCancelar:not(:hover) { border-color: var(--divider-color); }
+#btnArchivarCancelar:not(:hover) { border-color: var(--text-nav); }
 
 /* ── CONFIGURACIÓN: secciones, selects, switch, slider ── */
 .config-content { max-width: 480px; }
@@ -778,7 +778,7 @@ body {
   width: 220px;
   flex-shrink: 0;
   background: #242424;
-  border-right: 1px solid var(--border);
+  border-right: var(--divider-width) solid var(--divider-color);
   display: flex;
   flex-direction: column;
   position: sticky;
@@ -965,6 +965,7 @@ body {
 .stats-row {
   --stats-gap: 8px;
   --stats-padding: 15px 13px;
+  --stats-number-size: 1.65rem;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--stats-gap);
@@ -975,6 +976,7 @@ body {
   position: relative;
   padding-block: var(--stats-padding);
   text-align: center;
+  container-type: inline-size;
 }
 .stat-card + .stat-card::before {
   inset-block: var(--stats-padding);
@@ -982,11 +984,20 @@ body {
 }
 
 .stat-num {
-  font-size: 1.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: var(--stats-number-size);
+  font-size: var(--stats-number-size);
   font-weight: 700;
   color: var(--text);
   line-height: 1;
   font-family: 'Nunito', sans-serif;
+}
+.stats-percentages .stat-card:not(:first-child) .stat-num {
+  font-size: min(var(--stats-number-size), 5vw);
+  font-size: min(var(--stats-number-size), 27cqw);
+  white-space: nowrap;
 }
 .stat-card.g .stat-num { color: var(--green); }
 .stat-card.p .stat-num { color: var(--red); }
@@ -1002,6 +1013,63 @@ body {
   padding-inline: 2px;
   overflow-wrap: anywhere;
 }
+
+.home-section > .stats-heading {
+  position: relative;
+  padding-inline-end: 44px;
+}
+.stats-format {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--cyan);
+  cursor: pointer;
+}
+.stats-format svg { width: 15px; height: 15px; }
+.stats-format svg[hidden] { display: none; }
+.stats-section .stats-row { margin-bottom: 5px; }
+.stats-period {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(12.5rem, 100%);
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.stats-period label { position: relative; }
+.stats-period input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.stats-period span {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text-sec);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+}
+.stats-period input:checked + span {
+  background: var(--cyan-dim);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.stats-period input:focus-visible + span { outline: 2px solid var(--yellow); }
 
 /* ── FASE CARD ── */
 .fase-card {
@@ -1222,7 +1290,7 @@ body {
 .btn-undo {
   width: 100%; padding: 9px;
   background: var(--surface2);
-  border: 1px solid var(--divider-color);
+  border: 1px solid var(--text-nav);
   border-radius: 8px;
   font-family: 'Nunito', sans-serif;
   font-size: 0.62rem;
@@ -1387,7 +1455,7 @@ body {
   flex: 1;
   padding: 9px 6px;
   background: var(--surface);
-  border: 1px solid var(--divider-color);
+  border: 1px solid var(--text-nav);
   border-radius: 8px;
   font-family: 'Nunito', sans-serif;
   font-size: 0.6rem;
@@ -1402,13 +1470,13 @@ body {
   justify-content: center;
   gap: 5px;
 }
-.btn-footer.danger { border-color: color-mix(in srgb, var(--divider-color) 74%, var(--red)); }
+.btn-footer.danger { border-color: color-mix(in srgb, var(--red) 80%, var(--surface)); }
 .btn-footer:hover { border-color: var(--text); color: var(--text); }
 .btn-footer.danger:hover { border-color: var(--red); color: var(--red); }
 .btn-plan-reset,
 .btn-historial-mas {
   background: var(--surface2);
-  border-color: color-mix(in srgb, var(--divider-color) 60%, var(--border-soft));
+  border-color: color-mix(in srgb, var(--text-nav) 60%, var(--border-soft));
 }
 .btn-footer.btn-historial-mas {
   position: relative;
@@ -1544,7 +1612,7 @@ body {
   width: 220px;
   flex-shrink: 0;
   background: #242424;
-  border-right: 1px solid var(--border);
+  border-right: var(--divider-width) solid var(--divider-color);
   display: flex;
   flex-direction: column;
   position: sticky;
@@ -1562,8 +1630,7 @@ body {
 
 /* ── DESKTOP SPECIFIC TWEAKS ── */
 @media (min-width: 900px) {
-  .stats-row { --stats-gap: 12px; --stats-padding: 19px 17px; margin-bottom: 20px; }
-  .stat-num { font-size: 2.2rem; }
+  .stats-row { --stats-gap: 12px; --stats-padding: 19px 17px; --stats-number-size: 2.2rem; margin-bottom: 20px; }
   .stat-label { font-size: 0.64rem; letter-spacing: 0.14em; }
   .fase-card { padding: 20px 22px; margin-bottom: 14px; }
   .fase-nombre { font-size: 1.05rem; }
@@ -2109,14 +2176,23 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     </div>
 
     <!-- Stats -->
-    <div class="result-section home-section">
-      <div class="section-label" data-i18n="stats.sectionLabel">Estadísticas generales</div>
-    <div class="stats-row">
-      <div class="stat-card"><div class="stat-num" id="totalJugadosMob">0</div><div class="stat-label" data-i18n="stats.played">Jugados</div></div>
-      <div class="stat-card g"><div class="stat-num" id="totalGanadosMob">0</div><div class="stat-label" data-i18n="stats.won">Ganados</div></div>
-      <div class="stat-card e"><div class="stat-num" id="totalEmpatadosMob">0</div><div class="stat-label" data-i18n="stats.drawn">Empatados</div></div>
-      <div class="stat-card p"><div class="stat-num" id="totalPerdidosMob">0</div><div class="stat-label" data-i18n="stats.lost">Perdidos</div></div>
-    </div>
+    <div class="result-section home-section stats-section">
+      <div class="section-label stats-heading">
+        <span data-i18n="stats.sectionLabel">Estadísticas generales</span><button type="button" class="stats-format" aria-controls="statsValuesMob" data-i18n-aria-label="stats.showPercentages">
+          <svg data-stats-symbol="percentage" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2 10 10 2"/><circle cx="3" cy="3" r="1.3"/><circle cx="9" cy="9" r="1.3"/></svg>
+          <svg data-stats-symbol="count" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true" hidden><path d="M4.5 1.8 3 10.2M9 1.8 7.5 10.2M2 4.4h8.7M1.3 7.6H10"/></svg>
+        </button>
+      </div>
+      <div class="stats-row" id="statsValuesMob" aria-live="polite" aria-atomic="true">
+        <div class="stat-card"><div class="stat-num" id="totalJugadosMob">0</div><div class="stat-label" data-i18n="stats.played">Jugados</div></div>
+        <div class="stat-card g"><div class="stat-num" id="totalGanadosMob">0</div><div class="stat-label" data-i18n="stats.won">Ganados</div></div>
+        <div class="stat-card e"><div class="stat-num" id="totalEmpatadosMob">0</div><div class="stat-label" data-i18n="stats.drawn">Empatados</div></div>
+        <div class="stat-card p"><div class="stat-num" id="totalPerdidosMob">0</div><div class="stat-label" data-i18n="stats.lost">Perdidos</div></div>
+      </div>
+      <div class="stats-period" role="radiogroup" data-i18n-aria-label="stats.periodLabel" aria-controls="statsValuesMob">
+        <label><input type="radio" name="statsPeriodMob" value="actual" checked><span data-i18n="stats.currentPeriod">Actual</span></label>
+        <label><input type="radio" name="statsPeriodMob" value="historico"><span data-i18n="stats.historicalPeriod">Histórico</span></label>
+      </div>
     </div>
 
     <!-- Fase -->
@@ -2256,14 +2332,23 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
       <!-- Centro -->
       <div class="dt-center">
         <!-- Stats -->
-        <div class="result-section home-section">
-          <div class="section-label" data-i18n="stats.sectionLabel">Estadísticas generales</div>
-        <div class="stats-row">
-          <div class="stat-card"><div class="stat-num" id="totalJugadosDt">0</div><div class="stat-label" data-i18n="stats.played">Jugados</div></div>
-          <div class="stat-card g"><div class="stat-num" id="totalGanadosDt">0</div><div class="stat-label" data-i18n="stats.won">Ganados</div></div>
-          <div class="stat-card e"><div class="stat-num" id="totalEmpatadosDt">0</div><div class="stat-label" data-i18n="stats.drawn">Empatados</div></div>
-          <div class="stat-card p"><div class="stat-num" id="totalPerdidosDt">0</div><div class="stat-label" data-i18n="stats.lost">Perdidos</div></div>
-        </div>
+        <div class="result-section home-section stats-section">
+          <div class="section-label stats-heading">
+            <span data-i18n="stats.sectionLabel">Estadísticas generales</span><button type="button" class="stats-format" aria-controls="statsValuesDt" data-i18n-aria-label="stats.showPercentages">
+              <svg data-stats-symbol="percentage" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M2 10 10 2"/><circle cx="3" cy="3" r="1.3"/><circle cx="9" cy="9" r="1.3"/></svg>
+              <svg data-stats-symbol="count" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true" hidden><path d="M4.5 1.8 3 10.2M9 1.8 7.5 10.2M2 4.4h8.7M1.3 7.6H10"/></svg>
+            </button>
+          </div>
+          <div class="stats-row" id="statsValuesDt" aria-live="polite" aria-atomic="true">
+            <div class="stat-card"><div class="stat-num" id="totalJugadosDt">0</div><div class="stat-label" data-i18n="stats.played">Jugados</div></div>
+            <div class="stat-card g"><div class="stat-num" id="totalGanadosDt">0</div><div class="stat-label" data-i18n="stats.won">Ganados</div></div>
+            <div class="stat-card e"><div class="stat-num" id="totalEmpatadosDt">0</div><div class="stat-label" data-i18n="stats.drawn">Empatados</div></div>
+            <div class="stat-card p"><div class="stat-num" id="totalPerdidosDt">0</div><div class="stat-label" data-i18n="stats.lost">Perdidos</div></div>
+          </div>
+          <div class="stats-period" role="radiogroup" data-i18n-aria-label="stats.periodLabel" aria-controls="statsValuesDt">
+            <label><input type="radio" name="statsPeriodDt" value="actual" checked><span data-i18n="stats.currentPeriod">Actual</span></label>
+            <label><input type="radio" name="statsPeriodDt" value="historico"><span data-i18n="stats.historicalPeriod">Histórico</span></label>
+          </div>
         </div>
 
         <!-- Fase -->
@@ -3129,6 +3214,8 @@ const IDIOMAS = [
 ];
 
 let state = defaultState();
+let periodoEstadisticas = 'actual';
+let porcentajesEstadisticas = false;
 let currentUser = null;
 // Permiso de escritura local: solo después de cargar los datos de esta cuenta.
 let estadoCargadoUsuario = null;
@@ -3258,6 +3345,8 @@ function mostrarLogin() {
 }
 function mostrarApp() {
   if (!estadoListo()) return;
+  periodoEstadisticas = 'actual';
+  porcentajesEstadisticas = false;
   I18N.translateDOM();
   cambiarPantallaSesion('app');
   poblarSelectsConfig();
@@ -4002,13 +4091,58 @@ async function procesarResultado(resultadoCompetitivo, fueEmpate) {
 }
 
 // ── RENDERIZAR ────────────────────────────────────────
+function calcularEstadisticasHistoricas(datos) {
+  const totales = { totalJugados: 0, totalGanados: 0, totalEmpatados: 0, totalPerdidos: 0 };
+  const campos = { win: 'totalGanados', draw: 'totalEmpatados', loss: 'totalPerdidos' };
+  for (const registro of datos.historial) {
+    const resultado = interpretarPartidoHistorico(registro)?.real;
+    if (!resultado) continue;
+    totales[campos[resultado]]++;
+    totales.totalJugados++;
+  }
+  // Las temporadas archivadas pueden solaparse con el historial.
+  // Los contadores y cortes solo aportan evidencia de posibles faltantes.
+  const longitud = datos.historial.length;
+  const incompleto = totales.totalJugados !== longitud ||
+    Object.keys(totales).some(campo => esContadorValido(datos[campo]) && datos[campo] > totales[campo]) ||
+    [datos.rachaResetIndex, datos.rachasReales?.hasta].some(corte => esContadorValido(corte) && corte > longitud);
+  return { ...totales, incompleto };
+}
+
+function renderizarEstadisticas() {
+  const datos = periodoEstadisticas === 'historico' ? calcularEstadisticasHistoricas(state) : state;
+  const formato = porcentajesEstadisticas ? new Intl.NumberFormat(I18N.getLocale(), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  }) : null;
+  const valores = [datos.totalJugados, ...[datos.totalGanados, datos.totalEmpatados, datos.totalPerdidos].map(function(cantidad) {
+    if (!formato) return cantidad;
+    return datos.totalJugados > 0 ? formato.format((cantidad || 0) / datos.totalJugados * 100) + '%' : '0%';
+  })];
+  const claveFormato = porcentajesEstadisticas ? 'stats.showCounts' : 'stats.showPercentages';
+  const etiquetaFormato = I18N.t(claveFormato);
+  document.querySelectorAll('.stats-section').forEach(function(tarjeta) {
+    const fila = tarjeta.querySelector('.stats-row');
+    fila.classList.toggle('stats-percentages', porcentajesEstadisticas);
+    fila.querySelectorAll('.stat-num').forEach(function(celda, i) {
+      const valor = String(valores[i] ?? '');
+      if (celda.textContent !== valor) celda.textContent = valor;
+    });
+    const botonFormato = tarjeta.querySelector('.stats-format');
+    botonFormato.dataset.i18nAriaLabel = claveFormato;
+    botonFormato.setAttribute('aria-label', etiquetaFormato);
+    botonFormato.title = etiquetaFormato;
+    botonFormato.querySelector('[data-stats-symbol="percentage"]').toggleAttribute('hidden', porcentajesEstadisticas);
+    botonFormato.querySelector('[data-stats-symbol="count"]').toggleAttribute('hidden', !porcentajesEstadisticas);
+    tarjeta.querySelectorAll('.stats-period input').forEach(function(opcion) {
+      opcion.checked = opcion.value === periodoEstadisticas;
+    });
+  });
+}
+
 function renderizar() {
-  // Stats
+  renderizarEstadisticas();
   function setEl(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
-  setEl('totalJugadosMob', state.totalJugados); setEl('totalJugadosDt', state.totalJugados);
-  setEl('totalGanadosMob', state.totalGanados); setEl('totalGanadosDt', state.totalGanados);
-  setEl('totalPerdidosMob', state.totalPerdidos); setEl('totalPerdidosDt', state.totalPerdidos);
-  setEl('totalEmpatadosMob', state.totalEmpatados); setEl('totalEmpatadosDt', state.totalEmpatados);
   setEl('numPartidoMob', state.contadorRenov - 1); setEl('numPartidoDt', state.contadorRenov - 1);
   setEl('copasNumMob', state.copas); setEl('copasNumDt', state.copas);
 
@@ -4462,6 +4596,7 @@ function renderizarRachas() {
 }
 
 I18N.onLocaleChange(function() {
+  if (estadoListo()) renderizarEstadisticas();
   if (pantallaActiva === 'rachas') renderizarRachas();
 });
 
@@ -4816,6 +4951,19 @@ document.addEventListener('DOMContentLoaded', function() {
     btn.addEventListener('click', function() {
       if (btn.closest('#panelLateral')) cerrarPanel();
       return accionesNavegacion[btn.dataset.navAction]();
+    });
+  });
+
+  document.querySelectorAll('.stats-format').forEach(function(boton) {
+    boton.addEventListener('click', function() {
+      porcentajesEstadisticas = !porcentajesEstadisticas;
+      renderizarEstadisticas();
+    });
+  });
+  document.querySelectorAll('.stats-period input').forEach(function(opcion) {
+    opcion.addEventListener('change', function() {
+      periodoEstadisticas = opcion.value;
+      renderizarEstadisticas();
     });
   });
 

@@ -162,7 +162,17 @@ rachas abre un período sin ese piso y conserva el criterio de medición de copa
 La carga conserva archivos, entradas históricas, totales generales y copas.
 
 Actividad muestra los últimos 20 partidos y agrega otros 20 por pulsación hasta mostrar el historial
-completo. Los porcentajes se calculan con las estadísticas generales activas.
+completo. Los porcentajes de Rachas se calculan con las estadísticas generales activas.
+
+Estadísticas generales inicia en Actual y cantidades. El período y el formato se
+mantienen en memoria durante la sesión. Histórico recorre los partidos guardados
+de la cuenta y suma los resultados reales verificables, incluidos los empates por
+moneda. Los archivos y contadores actuales no se suman. El cálculo detecta registros
+incongruentes, contadores sin respaldo y cortes que exceden el historial. Los reinicios
+antiguos que borraban el historial pueden haber dejado faltantes sin evidencia suficiente
+para detectarlos. El nombre y `created_at` de una temporada no distinguen una importación
+de un archivo de la app. Incorporar importaciones requeriría identificar su origen y
+verificar que los períodos no se solapen entre sí ni con el historial de partidos.
 
 `crearSnapshotPartido` conserva únicamente los datos deportivos anteriores, longitud
 del historial, plan y métricas necesarias. No anida snapshots ni copia el historial
@@ -241,7 +251,7 @@ Las políticas de autoplay pueden bloquear sonido sin impedir registrar la copa.
 
 ## Idiomas
 
-Diez diccionarios: es, ca, en, fr, pt, it, de, zh, ja y ko; **199 claves** por idioma
+Diez diccionarios: es, ca, en, fr, pt, it, de, zh, ja y ko; **204 claves** por idioma
 y plantilla. Español es la base. Una clave ausente cae a español; si tampoco existe,
 se devuelve la propia clave. Un código de idioma desconocido cae a español.
 `{{parametro}}` se interpola como texto literal, incluso valores con símbolos `$`.

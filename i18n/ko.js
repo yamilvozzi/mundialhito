@@ -100,7 +100,12 @@ I18N.registrarIdioma('ko', {
     played: '경기',
     won: '승',
     lost: '패',
-    drawn: '무'
+    drawn: '무',
+    periodLabel: "통계 기간",
+    currentPeriod: "현재",
+    historicalPeriod: "지난 기록",
+    showPercentages: "백분율 표시",
+    showCounts: "경기 수 표시"
   },
   phase: {
     name: {

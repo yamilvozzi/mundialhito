@@ -100,7 +100,12 @@ I18N.registrarIdioma('fr', {
     played: 'Joués',
     won: 'Gagnés',
     lost: 'Perdus',
-    drawn: 'Nuls'
+    drawn: 'Nuls',
+    periodLabel: "Période statistique",
+    currentPeriod: "Actuel",
+    historicalPeriod: "Historique",
+    showPercentages: "Afficher les pourcentages",
+    showCounts: "Afficher les nombres"
   },
   phase: {
     name: {

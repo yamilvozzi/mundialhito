@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const historicalState = require('./fixtures/historical-state.cjs');
 
 const root = path.join(__dirname, '..');
@@ -18,16 +18,75 @@ function stateWithHistory(count) {
   return state;
 }
 
+async function verifyStatsLayout(page, stats, width) {
+  await page.evaluate(() => document.fonts.ready.then(() => null));
+  const height = page.viewportSize().height;
+  const format = stats.locator('.stats-format');
+  const layout = () => stats.evaluate(card => {
+    function textRect(element) {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getBoundingClientRect();
+    }
+    const cardRect = card.getBoundingClientRect();
+    const segments = [...card.querySelectorAll('.stats-period span')];
+    const cells = [...card.querySelectorAll('.stat-card')];
+    const values = cells.map(cell => cell.querySelector('.stat-num'));
+    const labels = cells.map(cell => cell.querySelector('.stat-label'));
+    return {
+      height: cardRect.height,
+      row: values.map(value => value.getBoundingClientRect().top - cardRect.top),
+      weight: values.map(value => getComputedStyle(value).fontWeight),
+      numbersFit: values.every((value, i) => {
+        const bounds = cells[i].getBoundingClientRect();
+        const text = textRect(value);
+        return text.left >= bounds.left && text.right <= bounds.right;
+      }),
+      labelsFit: [...labels, ...segments].every(element => element.scrollWidth <= element.clientWidth),
+      equalSegments: Math.abs(segments[0].offsetWidth - segments[1].offsetWidth) <= 1
+    };
+  });
+  for (const viewport of width < 900 ? [320, width, 430] : [900, width]) {
+    await page.setViewportSize({ width: viewport, height });
+    for (const locale of ['es', 'ca', 'en', 'fr', 'pt', 'it', 'de', 'zh', 'ja', 'ko']) {
+      await page.evaluate(code => I18N.setLocale(code), locale);
+      const schema = await page.evaluate(() => ({
+        percent: new Intl.NumberFormat(I18N.getLocale(), { minimumFractionDigits: 1 }).format(100) + '%',
+        button: I18N.t('stats.showCounts')
+      }));
+      const context = `${viewport}px / ${locale}`;
+      assert.equal(await stats.locator('.stat-num').nth(1).textContent(), schema.percent, context);
+      assert.equal(await format.getAttribute('aria-label'), schema.button, context);
+      assert.equal(await format.locator('[data-stats-symbol="count"]').isVisible(), true, context);
+      const percentageLayout = await layout();
+      assert.ok(percentageLayout.numbersFit && percentageLayout.labelsFit && percentageLayout.equalSegments, context);
+      assert.equal(new Set(percentageLayout.row).size, 1, context);
+      assert.deepEqual(percentageLayout.weight, ['700', '700', '700', '700'], context);
+      await format.click();
+      assert.deepEqual(await layout(), percentageLayout, context + ' al alternar cantidades');
+      await stats.locator('input[value="actual"]').check();
+      assert.deepEqual(await layout(), percentageLayout, context + ' al alternar período');
+      await stats.locator('input[value="historico"]').check();
+      await format.click();
+    }
+  }
+  await page.setViewportSize({ width, height });
+  await page.evaluate(() => I18N.setLocale('es'));
+  if (process.env.QA_OUTPUT_DIR) {
+    await stats.screenshot({ path: path.join(process.env.QA_OUTPUT_DIR, 'estadisticas-historico-' + width + '.png') });
+  }
+}
+
 async function testLayout(browser, width) {
   const mobile = width < 900;
   const suffix = mobile ? 'Mob' : 'Dt';
   const page = await browser.newPage({
-    viewport: { width, height: 780 }, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block'
+    ...(mobile ? devices['iPhone 13 Mini'] : { viewport: { width, height: 900 } }), serviceWorkers: 'block'
   });
   let stored = null;
   let writes = 0;
   const previousArchives = {
-    seasons: [{ name: 'Temporada anterior', jugados: 21 }],
+    seasons: [{ name: '2023', jugados: 21 }],
     racha_seasons: [{ name: 'Etapa anterior', data: { rachaWinsMax: 4, finalesJugadas: 2 } }]
   };
   const archives = structuredClone(previousArchives);
@@ -56,6 +115,7 @@ async function testLayout(browser, width) {
     });
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
+      if (process.env.QA_OUTPUT_DIR && ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname)) return route.continue();
       if (url.origin !== origin) return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
       const file = path.join(root, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname).slice(1));
       if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
@@ -70,6 +130,11 @@ async function testLayout(browser, width) {
     const card = page.locator('#rachasContenido' + suffix + ' .racha-resultados');
     const percentages = card.locator('.racha-num');
     const zeros = ['0%', '0%', '0%'];
+    const stats = app.locator('.stats-section:visible');
+    const statsValues = () => stats.locator('.stat-num').allTextContents();
+    const format = stats.locator('.stats-format');
+    const current = stats.locator('input[value="actual"]');
+    const historical = stats.locator('input[value="historico"]');
     async function useMenu(selector) {
       if (mobile) await page.locator('[data-panel-toggle]:visible').tap();
       await page.locator((mobile ? '#panelLateral' : '.dt-sidebar:visible') + ' ' + selector).click();
@@ -80,12 +145,55 @@ async function testLayout(browser, width) {
 
     await page.goto(origin + '/');
     await app.waitFor({ state: 'visible' });
+    assert.equal(await current.isChecked(), true);
+    assert.deepEqual(await statsValues(), ['0', '0', '0', '0']);
+    await stats.getByRole('button', { name: 'Mostrar porcentajes' }).click();
+    assert.deepEqual(await statsValues(), ['0', ...zeros]);
+    await current.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await historical.isChecked(), true);
+    assert.deepEqual(await statsValues(), ['0', ...zeros]);
+    await stats.getByRole('button', { name: 'Mostrar cantidades' }).click();
+    assert.equal(await historical.isChecked(), true);
+    assert.deepEqual(await statsValues(), ['0', '0', '0', '0']);
+    assert.equal(writes, 0);
+
+    stored = stateWithHistory(52);
+    const drawnMatch = { res: 'win', draw: true, texto: 'Gran Final — Empate → victoria penales' };
+    const lostMatch = { res: 'loss', draw: false, texto: 'FG · P2 — Derrota' };
+    stored.historial.splice(31, 21, ...Array(8).fill(drawnMatch), ...Array(13).fill(lostMatch));
+    Object.assign(stored, { totalJugados: 52, totalGanados: 31, totalEmpatados: 8, totalPerdidos: 13, rachaResetIndex: 0 });
+    await page.reload();
+    await app.waitFor({ state: 'visible' });
+    assert.equal(await current.isChecked(), true);
+    assert.deepEqual(await statsValues(), ['52', '31', '8', '13']);
+    await format.click();
+    const samplePercentages = ['52', '59,6%', '15,4%', '25,0%'];
+    assert.deepEqual(await statsValues(), samplePercentages);
+    await historical.check();
+    assert.deepEqual(await statsValues(), samplePercentages);
+    await format.click();
+    assert.deepEqual(await statsValues(), ['52', '31', '8', '13']);
+    assert.equal(writes, 0);
+
+    stored = { ...stateWithHistory(2), totalJugados: 9, totalGanados: 5, totalEmpatados: 1, totalPerdidos: 3 };
+    stored.historial.push({ res: 'loss', texto: 'FG · P1 — Victoria' });
+    await page.reload();
+    await app.waitFor({ state: 'visible' });
+    assert.deepEqual(await statsValues(), ['9', '5', '1', '3']);
+    await historical.check();
+    assert.deepEqual(await statsValues(), ['2', '2', '0', '0']);
+    assert.equal(await stats.locator(':scope > :not(.stats-heading, .stats-row, .stats-period)').count(), 0);
+    assert.equal(await historical.getAttribute('aria-describedby'), null);
+    await format.click();
+    assert.deepEqual(await statsValues(), ['2', '100,0%', '0,0%', '0,0%']);
+    await verifyStatsLayout(page, stats, width);
+    assert.equal(writes, 0);
+
     for (const count of [0, 20, 21, 90, 1500]) {
-      if (count) {
-        stored = stateWithHistory(count);
-        await page.reload();
-        await app.waitFor({ state: 'visible' });
-      }
+      stored = count ? stateWithHistory(count) : null;
+      await page.reload();
+      await app.waitFor({ state: 'visible' });
       await go('rachas');
       assert.deepEqual(await percentages.allTextContents(), zeros);
       assert.equal(await card.locator('.racha-block-title').textContent(), 'Porcentajes de resultados');
@@ -187,6 +295,11 @@ async function testLayout(browser, width) {
     const savedArchives = structuredClone(archives);
 
     await go('app');
+    assert.deepEqual(await statsValues(), ['3', '1', '1', '1']);
+    await historical.check();
+    assert.deepEqual(await statsValues(), ['93', '91', '1', '1']);
+    await format.click();
+    assert.deepEqual(await statsValues(), ['93', '97,8%', '1,1%', '1,1%']);
     await reset(page.locator('#btnReiniciar' + suffix), /historial de partidos/, false);
     assert.equal(stored.fase, 'FG');
     assert.deepEqual(stored.historial, activeHistory);
@@ -201,11 +314,19 @@ async function testLayout(browser, width) {
     assert.deepEqual(await percentages.allTextContents(), thirds);
 
     await go('app');
+    assert.equal(await historical.isChecked(), true);
+    assert.deepEqual(await statsValues(), ['93', '97,8%', '1,1%', '1,1%']);
     await addResult('win');
     assert.equal(stored.rachaWinsActual, 1);
     assert.equal(stored.copaCampañaActual, 1);
     const beforeResetAll = structuredClone(stored.historial);
     await reset(page.locator('#btnResetStats' + suffix), /historial de partidos/, true);
+    assert.deepEqual(await statsValues(), ['94', '97,9%', '1,1%', '1,1%']);
+    await current.check();
+    assert.deepEqual(await statsValues(), ['0', ...zeros]);
+    await historical.check();
+    await format.click();
+    assert.deepEqual(await statsValues(), ['94', '92', '1', '1']);
     assert.deepEqual(leagueStats(), [0, 0, 0, 0, 0]);
     assert.deepEqual(stored.historial, beforeResetAll);
     assert.equal(stored.rachaWinsActual, 1);
@@ -222,15 +343,18 @@ async function testLayout(browser, width) {
     // Tras el reinicio, Deshacer revierte solo lo que se acaba de registrar.
     await go('app');
     await addResult('loss');
+    assert.deepEqual(await statsValues(), ['95', '92', '1', '2']);
     await go('rachas');
     assert.deepEqual(await percentages.allTextContents(), ['0,0%', '0,0%', '100,0%']);
     await go('app');
     await undo();
     await saved();
+    assert.deepEqual(await statsValues(), ['94', '92', '1', '1']);
     assert.deepEqual(stored.historial, beforeResetAll);
     assert.deepEqual(leagueStats(), [0, 0, 0, 0, 0]);
     assert.equal(stored.rachaWinsActual, 1);
     await addDraw();
+    assert.deepEqual(await statsValues(), ['95', '92', '2', '1']);
     assert.deepEqual(stored.historial.slice(0, -1), beforeResetAll);
     assert.deepEqual(leagueStats(), [1, 0, 1, 0, 0]);
     assert.equal(Object.hasOwn(stored, 'snapshot'), false);
@@ -240,6 +364,10 @@ async function testLayout(browser, width) {
     await saved();
     await page.reload();
     await app.waitFor({ state: 'visible' });
+    assert.equal(await current.isChecked(), true);
+    assert.deepEqual(await statsValues(), ['1', '0', '1', '0']);
+    await stats.getByRole('button', { name: 'Show percentages' }).click();
+    assert.deepEqual(await statsValues(), ['1', '0.0%', '100.0%', '0.0%']);
     await undo();
     assert.deepEqual(leagueStats(), [1, 0, 1, 0, 0]);
     await go('rachas');
@@ -264,7 +392,7 @@ async function testLayout(browser, width) {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
   const browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
   try {
-    for (const width of [1440, 390]) await testLayout(browser, width);
+    for (const width of [1440, devices['iPhone 13 Mini'].viewport.width]) await testLayout(browser, width);
   } finally {
     await browser.close();
   }

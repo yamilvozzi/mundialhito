@@ -100,7 +100,12 @@ I18N.registrarIdioma('de', {
     played: 'Spiele',
     won: 'Siege',
     lost: 'Niederlagen',
-    drawn: 'Unentschieden'
+    drawn: 'Unentschieden',
+    periodLabel: "Statistikzeitraum",
+    currentPeriod: "Aktuell",
+    historicalPeriod: "Verlauf",
+    showPercentages: "Prozente anzeigen",
+    showCounts: "Zahlen anzeigen"
   },
   phase: {
     name: {

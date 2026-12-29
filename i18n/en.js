@@ -100,7 +100,12 @@ I18N.registrarIdioma('en', {
     played: 'Played',
     won: 'Won',
     lost: 'Lost',
-    drawn: 'Drawn'
+    drawn: 'Drawn',
+    periodLabel: "Stats period",
+    currentPeriod: "Current",
+    historicalPeriod: "Historical",
+    showPercentages: "Show percentages",
+    showCounts: "Show counts"
   },
   phase: {
     name: {

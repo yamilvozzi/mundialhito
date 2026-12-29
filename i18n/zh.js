@@ -100,7 +100,12 @@ I18N.registrarIdioma('zh', {
     played: '场次',
     won: '胜',
     lost: '负',
-    drawn: '平'
+    drawn: '平',
+    periodLabel: "统计时段",
+    currentPeriod: "当前",
+    historicalPeriod: "历史",
+    showPercentages: "显示百分比",
+    showCounts: "显示场次"
   },
   phase: {
     name: {

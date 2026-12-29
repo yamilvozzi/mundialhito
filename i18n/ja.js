@@ -100,7 +100,12 @@ I18N.registrarIdioma('ja', {
     played: '試合数',
     won: '勝',
     lost: '敗',
-    drawn: '引き分け'
+    drawn: '引き分け',
+    periodLabel: "集計期間",
+    currentPeriod: "現在",
+    historicalPeriod: "履歴",
+    showPercentages: "割合を表示",
+    showCounts: "件数を表示"
   },
   phase: {
     name: {

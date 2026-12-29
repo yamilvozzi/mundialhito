@@ -100,7 +100,12 @@ I18N.registrarIdioma('pt', {
     played: 'Jogos',
     won: 'Vitórias',
     lost: 'Derrotas',
-    drawn: 'Empates'
+    drawn: 'Empates',
+    periodLabel: "Período das estatísticas",
+    currentPeriod: "Atual",
+    historicalPeriod: "Histórico",
+    showPercentages: "Mostrar porcentagens",
+    showCounts: "Mostrar quantidades"
   },
   phase: {
     name: {
